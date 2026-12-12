@@ -130,3 +130,29 @@ def write(plans: dict[str, dict[str, str]], output: Path) -> None:
         writer = csv.DictWriter(handle, fieldnames=COLUMNS, lineterminator="\n")
         writer.writeheader()
         writer.writerows(plans.values())
+
+
+def shape_problems(value: Any, schema: dict[str, Any] = PLAN_SCHEMA, at: str = "plan") -> list[str]:
+    """Where a plan written outside structured output does not have the required shape."""
+    wanted = schema["type"] if isinstance(schema["type"], list) else [schema["type"]]
+    kinds: dict[str, tuple[type, ...]] = {
+        "object": (dict,),
+        "array": (list,),
+        "string": (str,),
+        "number": (int, float),
+        "boolean": (bool,),
+        "null": (type(None),),
+    }
+    if not isinstance(value, tuple(t for w in wanted for t in kinds[w])):
+        return [f"{at}: expected {' or '.join(wanted)}"]
+    if isinstance(value, dict):
+        missing = [f"{at}.{k}: missing" for k in schema["required"] if k not in value]
+        inner = schema["properties"].items()
+        return missing + [
+            p for k, s in inner if k in value for p in shape_problems(value[k], s, f"{at}.{k}")
+        ]
+    if isinstance(value, list):
+        return [
+            p for i, v in enumerate(value) for p in shape_problems(v, schema["items"], f"{at}[{i}]")
+        ]
+    return []

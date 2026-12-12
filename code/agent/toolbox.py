@@ -3,13 +3,8 @@
 from __future__ import annotations
 
 import json
-import os
 import sqlite3
-from pathlib import Path
 from typing import Any
-
-from evidence import Evidence, case_file
-from media import DEFAULT_MODEL, cache_for
 
 MAX_ROWS = 60
 MAX_STEPS_PER_QUERY = 2_000_000
@@ -26,26 +21,30 @@ TABLES = (
 READ_ONLY = {sqlite3.SQLITE_SELECT, sqlite3.SQLITE_READ, sqlite3.SQLITE_FUNCTION}
 
 
-class CaseDatabase:
-    def __init__(self, request: dict[str, str], evidence: Evidence) -> None:
-        self.records = case_file(request, evidence)
-        self.db = sqlite3.connect(":memory:", check_same_thread=False)
-        for name in TABLES:
-            self._load(name, self.records[name])
-        self.db.set_authorizer(
-            lambda action, *_: sqlite3.SQLITE_OK if action in READ_ONLY else sqlite3.SQLITE_DENY
-        )
-
-    def _load(self, name: str, rows: list[dict[str, Any]]) -> None:
+def load_tables(db: sqlite3.Connection, records: dict[str, Any]) -> None:
+    """One table per record section that has rows."""
+    for name in TABLES:
+        rows = records[name]
         if not rows:
-            return
+            continue
         columns = list(rows[0])
-        self.db.execute(f"create table {name} ({', '.join(columns)})")
+        db.execute(f"create table {name} ({', '.join(columns)})")
         marks = ", ".join("?" * len(columns))
         # Table and column names come from our own constants and schema, never from a request.
-        self.db.executemany(
+        db.executemany(
             f"insert into {name} values ({marks})",  # noqa: S608
             [[r[c] for c in columns] for r in rows],
+        )
+    db.commit()
+
+
+class CaseDatabase:
+    def __init__(self, records: dict[str, Any]) -> None:
+        self.records = records
+        self.db = sqlite3.connect(":memory:", check_same_thread=False)
+        load_tables(self.db, records)
+        self.db.set_authorizer(
+            lambda action, *_: sqlite3.SQLITE_OK if action in READ_ONLY else sqlite3.SQLITE_DENY
         )
 
     def schema(self) -> str:
@@ -64,10 +63,3 @@ class CaseDatabase:
         names = [d[0] for d in cursor.description or []]
         more = " (truncated, narrow the query)" if len(rows) > MAX_ROWS else ""
         return json.dumps([dict(zip(names, r, strict=True)) for r in rows[:MAX_ROWS]]) + more
-
-    def media(self, ad_id: str, cache: Path | None = None) -> str:
-        if ad_id not in {a["ad_id"] for a in self.records["ads"]}:
-            return "that ad is not part of this case"
-        cache = cache or cache_for(os.environ.get("VISION_MODEL", DEFAULT_MODEL))
-        notes = json.loads(cache.read_text()) if cache.exists() else {}
-        return json.dumps(notes.get(ad_id, "no description available for this creative"))

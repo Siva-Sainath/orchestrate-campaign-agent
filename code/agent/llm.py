@@ -32,6 +32,15 @@ SYSTEM = (
 )
 
 
+def without_images(value: Any) -> Any:
+    """Traces keep the words shown to a model, not the encoded pictures."""
+    if isinstance(value, dict):
+        return {k: "<image>" if k == "image_url" else without_images(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [without_images(v) for v in value]
+    return value
+
+
 @dataclass
 class Trace:
     path: Path
@@ -66,7 +75,9 @@ class Session:
     def shown(self, stage: str, items: list[Any]) -> None:
         """Keep the text the model was given, so the evaluator knows what it read."""
         texts = [
-            str(i.get("content") or i.get("output") or "") for i in items if isinstance(i, dict)
+            str(i.get("content") or i.get("output") or "")
+            for i in without_images(items)
+            if isinstance(i, dict)
         ]
         row = {"case": self.case_id, "stage": stage, "kind": "context"}
         self.trace.write({**row, "text": "\n".join(texts)})
@@ -106,7 +117,7 @@ class Session:
                 "usd": usd,
                 "seconds": round(time.monotonic() - started, 2),
             },
-            sent={"instructions": self.system, "input": items},
+            sent={"instructions": self.system, "input": without_images(items)},
             received=calls or response.output_text,
         )
         return response
