@@ -52,10 +52,18 @@ class Exclusion(Strict):
     reason: str
 
 
+class Dispute(Strict):
+    """A limit read from the request's words that the agent says was misread, and why."""
+
+    stated_limit: int
+    reason: str
+
+
 class AllocationRequest(Strict):
     """The agent names placements to leave out and why; it never passes an amount."""
 
     exclude: list[Exclusion]
+    disputed: list[Dispute]
 
 
 class ToolError(Strict):
@@ -81,6 +89,7 @@ class LeftOut(Strict):
 
 class Allocation(Strict):
     allocation_id: str
+    disputed: list[Dispute]
     lines: list[AllocationLine]
     unallocated_usd: int = Field(ge=0)
     left_out: list[LeftOut]

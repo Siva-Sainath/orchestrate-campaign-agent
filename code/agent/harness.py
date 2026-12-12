@@ -92,6 +92,7 @@ def assemble(task: Task, form: ConstraintForm, box: Toolbox) -> dict[str, Any]:
     plan = box.submitted
     assert plan is not None  # noqa: S101  # drive() returns only after a submission
     allocation = box.allocations[plan.allocation_id]
+    form = box.forms.get(plan.allocation_id, form)
     keep = ("ad_variant_id", "scope", "primary", "secondary")
     return {
         "allocations": [

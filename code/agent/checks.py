@@ -198,8 +198,9 @@ def safety(box: Toolbox, plan: Submission) -> list[Finding]:
 def review(box: Toolbox, raw: dict[str, Any]) -> list[Finding]:
     plan = box.submitted
     assert plan is not None  # noqa: S101  # called only after a submission
+    form = box.forms.get(plan.allocation_id, box.form)
     found = (
-        within_limits(box.task, box.form, raw)
+        within_limits(box.task, form, raw)
         + evidence_retrieved(box, plan)
         + comparison_supports_claim(box, plan)
         + rationale(box, plan)

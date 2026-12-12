@@ -5,13 +5,14 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
+import creative_fields
 import harness
 import pytest
 from data import DATASET, load_cases, read_csv
 from evidence import Evidence
-from form import ConstraintForm
+from form import ConstraintForm, FormLimit
 from llm import Session, Trace
-from models import Advice
+from models import Advice, Allocation
 from task import Task
 from tools import Toolbox
 
@@ -55,13 +56,14 @@ def run(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, turns: list[list[Any]])
     script = Scripted(turns)
     monkeypatch.setattr(Session, "call", lambda _self, *a, **k: script.call(*a, **k))
     monkeypatch.setattr(harness, "advise", lambda *_: Advice(recommendations=[], grounding_score=8))
+    monkeypatch.setattr(creative_fields, "fields", lambda _ad: None)
     return harness.solve_case(task(), session, ConstraintForm(limits=[]))
 
 
 LOOK = [
     call("get_evidence", {}),
     call("resolve_reports", {}),
-    call("plan_allocation", {"exclude": []}),
+    call("plan_allocation", {"exclude": [], "disputed": []}),
 ]
 
 
@@ -69,7 +71,7 @@ def test_a_clean_draft_is_written_with_solver_money(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     box = Toolbox(task(), ConstraintForm(limits=[]))
-    json.loads(box.run("plan_allocation", {"exclude": []}))
+    json.loads(box.run("plan_allocation", {"exclude": [], "disputed": []}))
     funded = " ".join(x.ad_id for x in box.allocations["alloc_1"].lines)
     row = run(
         monkeypatch,
@@ -89,10 +91,13 @@ def test_a_draft_that_skipped_the_evidence_is_sent_back_and_the_fix_kept(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     box = Toolbox(task(), ConstraintForm(limits=[]))
-    box.run("plan_allocation", {"exclude": []})
+    box.run("plan_allocation", {"exclude": [], "disputed": []})
     funded = " ".join(x.ad_id for x in box.allocations["alloc_1"].lines)
     text = f"Fund {funded} as the cheapest passing placements."
-    lazy = [[call("plan_allocation", {"exclude": []})], [call("submit_plan", submission(text))]]
+    lazy = [
+        [call("plan_allocation", {"exclude": [], "disputed": []})],
+        [call("submit_plan", submission(text))],
+    ]
     fixed = [LOOK, [call("submit_plan", submission(text, "alloc_2"))]]
     row = run(monkeypatch, tmp_path, lazy + fixed)
     assert text in row["rationale"]
@@ -103,7 +108,10 @@ def test_a_draft_that_skipped_the_evidence_is_sent_back_and_the_fix_kept(
 def test_a_case_that_never_passes_raises_and_writes_nothing(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    short = [[call("plan_allocation", {"exclude": []})], [call("submit_plan", submission("x"))]]
+    short = [
+        [call("plan_allocation", {"exclude": [], "disputed": []})],
+        [call("submit_plan", submission("x"))],
+    ]
     with pytest.raises(harness.CaseFailedError):
         run(monkeypatch, tmp_path, short * 5)
 
@@ -111,7 +119,7 @@ def test_a_case_that_never_passes_raises_and_writes_nothing(
 def test_unknown_allocation_and_unknown_sources_are_refused() -> None:
     box = Toolbox(task(), ConstraintForm(limits=[]))
     assert json.loads(box.run("submit_plan", submission("x" * 50)))["code"] == "unknown_allocation"
-    box.run("plan_allocation", {"exclude": []})
+    box.run("plan_allocation", {"exclude": [], "disputed": []})
     bad = {
         **submission("x" * 50),
         "evidence": [{"source_id": "report_999999", "detail": "made up"}],
@@ -126,7 +134,7 @@ def test_a_tool_outside_the_list_is_refused() -> None:
 
 def test_the_agent_cannot_pass_an_amount_to_the_solver() -> None:
     box = Toolbox(task(), ConstraintForm(limits=[]))
-    answer = json.loads(box.run("plan_allocation", {"exclude": [], "amount": 100}))
+    answer = json.loads(box.run("plan_allocation", {"exclude": [], "disputed": [], "amount": 100}))
     assert answer["code"] == "bad_arguments"
 
 
@@ -145,3 +153,33 @@ def test_every_tool_schema_is_strict() -> None:
                     walk(v)
 
         walk(spec["parameters"])
+
+
+def test_a_misread_stated_limit_can_be_disputed_but_not_one_that_does_not_exist() -> None:
+    ad, scope = next((r.ad, r.scope) for r in task().evidence.results(task().request))
+    cap = FormLimit(
+        kind="placement_cap",
+        amount=1,
+        ad_ids=[ad],
+        scope_ids=[scope],
+        source="question",
+        quote="$1 per arm",
+    )
+    box = Toolbox(task(), ConstraintForm(limits=[cap]))
+    capped = Allocation.model_validate_json(
+        box.run("plan_allocation", {"exclude": [], "disputed": []})
+    )
+    freed = Allocation.model_validate_json(
+        box.run(
+            "plan_allocation",
+            {"exclude": [], "disputed": [{"stated_limit": 0, "reason": "a test price"}]},
+        )
+    )
+    assert sum(x.allocation_usd for x in freed.lines) >= sum(x.allocation_usd for x in capped.lines)
+    assert box.forms[freed.allocation_id].limits == []
+    bad = json.loads(
+        box.run(
+            "plan_allocation", {"exclude": [], "disputed": [{"stated_limit": 5, "reason": "x"}]}
+        )
+    )
+    assert bad["code"] == "unknown_limit"

@@ -65,6 +65,7 @@ class Toolbox:
     records: dict[str, Any] = field(init=False)
     called: list[tuple[str, dict[str, Any]]] = field(default_factory=list)
     allocations: dict[str, Allocation] = field(default_factory=dict)
+    forms: dict[str, ConstraintForm] = field(default_factory=dict)
     submitted: Submission | None = None
 
     def __post_init__(self) -> None:
@@ -99,8 +100,13 @@ class Toolbox:
             ),
             "plan_allocation": (
                 "Split the budget with the solver. Name placements to leave out and why; never "
-                "pass amounts. Returns an allocation_id, whole-dollar lines, what stopped each "
-                "line, and what was left out. Call again to compare.",
+                "pass amounts. Leave one out only for an explicit ban in the request (a closed "
+                "market, a named exclusion) or a limit in effect; wording that describes the ad "
+                "the client hopes for is not a ban, so let the solver rank by cost. Returns an "
+                "allocation_id, whole-dollar lines, what stopped each line, and what was left "
+                "out. Call again to compare. If a limit stated in words was misread (for "
+                "example a test price read as a rollout cap), dispute it by index with the "
+                "request's words as the reason; limits from records cannot be disputed.",
                 AllocationRequest,
                 self.plan_allocation,
             ),
@@ -157,7 +163,9 @@ class Toolbox:
                 ],
                 "ad_limits_in_effect": self.records["ad_limits"],
                 "upcoming_limits_not_binding_today": upcoming,
-                "limits_stated_in_words": [x.model_dump() for x in self.form.limits],
+                "limits_stated_in_words": [
+                    {"stated_limit": i, **x.model_dump()} for i, x in enumerate(self.form.limits)
+                ],
                 "comparison_ids": sorted({t["comparison_id"] for t in self.records["ab_tests"]}),
             },
             default=str,
@@ -271,6 +279,17 @@ class Toolbox:
                     "exclude only placements resolve_reports lists",
                     field="exclude",
                 )
+        stated = list(self.form.limits)
+        for dispute in request.disputed:
+            if not 0 <= dispute.stated_limit < len(stated):
+                return _error(
+                    "unknown_limit",
+                    f"no stated limit {dispute.stated_limit}",
+                    "use a stated_limit index from get_evidence",
+                    field="disputed",
+                )
+        dropped = {d.stated_limit for d in request.disputed}
+        kept = [x for i, x in enumerate(stated) if i not in dropped]
         extra = [
             FormLimit(
                 kind="exclude",
@@ -282,7 +301,8 @@ class Toolbox:
             )
             for x in request.exclude
         ]
-        form = ConstraintForm(limits=[*self.form.limits, *extra])
+        form = ConstraintForm(limits=[*kept, *extra])
+        self.forms[f"alloc_{len(self.allocations) + 1}"] = form
         options, groups = options_and_groups(self.task, form)
         budget = self.task.case.budget_cents // 100
         got = solve(options, groups, budget)
@@ -310,6 +330,7 @@ class Toolbox:
         ]
         allocation = Allocation(
             allocation_id=f"alloc_{len(self.allocations) + 1}",
+            disputed=request.disputed,
             lines=lines,
             unallocated_usd=budget - sum(got.values()),
             left_out=left,
