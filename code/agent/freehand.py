@@ -89,9 +89,15 @@ def record(session: Session, output: str) -> float:
             usage = event.get("usage", {})
             cost = float(usage.get("cost_usd") or 0)
             row = {"case": session.case_id, "stage": "freehand", "kind": "harness"}
-            session.trace.write(
-                {**row, "usage": usage, "usd": cost, "note": str(event.get("status"))}
-            )
+            # The harness calls the model itself, so this is the only record of that spend.
+            spent = {
+                "model": model("freehand"),
+                "in": usage.get("input_tokens", 0),
+                "cached": usage.get("cached_tokens", 0),
+                "out": usage.get("output_tokens", 0),
+                "usd": cost,
+            }
+            session.trace.write({**row, **spent, "usage": usage, "note": str(event.get("status"))})
     return cost
 
 
