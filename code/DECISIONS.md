@@ -143,3 +143,12 @@ re-prompting with one keeps most of the gain (arXiv 2402.08115); OptiMUS-0.3 has
 solver compute it (arXiv 2407.19633).
 
 Not done: solver, the "Not decided" row written by code after a failed repair (M7), untested traps, packaging.
+
+## 6. 2026-12-13: budget solver (built, not wired in)
+
+agent/solver.py (SciPy integer program) and agent/allot.py. Reproduces 25/25 development allocations (16 split over
+several placements, 17 leave money). Agrees with Freehand on 23 of 24 tonight; on the other (case_04) it matches the
+worked answer. Held-out samples not looked at. Caveats: it depends on the same model reading of stated limits, and
+request gates such as a minimum outcome count are not modelled.
+
+Public fork created at the user request: github.com/Siva-Sainath/orchestrate-campaign-agent.
