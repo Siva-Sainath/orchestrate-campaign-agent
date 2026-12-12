@@ -92,3 +92,11 @@ def test_verify_holds_a_plan_to_a_stated_shared_cap_and_block_price() -> None:
     assert any("block" in v for v in verify(task, block, plan))
     count = ConstraintForm(limits=[limit("max_placements", 0)])
     assert any("placements" in v for v in verify(task, count, plan))
+
+
+def test_an_exclusion_that_names_nothing_does_not_exclude_everything() -> None:
+    texts = {"question": "Boston is closed for this buy.", "brief": "", "limit_note": ""}
+    vague = limit("exclude", None, quote="Boston is closed")
+    form, notes = check_quotes(ConstraintForm(limits=[vague]), texts, set())
+    assert form.limits == []
+    assert "names no" in notes[0]

@@ -94,6 +94,8 @@ def check_quotes(
     for limit in form.limits:
         if _squash(limit.quote) not in _squash(texts[limit.source]) or not limit.quote.strip():
             notes.append(f"dropped {limit.kind}: quote not found in {limit.source}")
+        elif limit.kind == "exclude" and not limit.ad_ids + limit.scope_ids:
+            notes.append("dropped exclude: it names no ad or scope, so it cannot mean all")
         elif not set(limit.ad_ids + limit.scope_ids) <= known:
             notes.append(f"dropped {limit.kind}: names a record this case does not have")
         else:
