@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 import casefolder
+import creative
 from data import ROOT
 from evidence import case_file
 from job import Job
@@ -27,9 +28,9 @@ TIMEOUT_SECONDS = 900
 TASK = f"""{PLAN_RULES}
 
 Write the campaign plan for the single request in request.csv. Records are in case.sqlite (query
-it with sqlite3 or python), the brief in brief.md. Creatives are under media/<ad_id>/ (still images
-or video frames named by timestamp, speech.txt when spoken); open them with view_image when an ad's
-content matters. problem_statement.md and output_json.md describe the task. Save plan.json: one
+it with sqlite3 or python), the brief in brief.md. What each ad shows and says is in
+creatives.json: a vision model looked at its images and video frames (speech.json holds any spoken
+words). problem_statement.md and output_json.md describe the task. Save plan.json: one
 object with exactly the keys and shape of schema.json. Check your arithmetic and every rule before
 you finish."""
 
@@ -105,7 +106,7 @@ class Freehand:
         task = TASK
         if job.feedback is None:
             records = case_file(job.task.request, job.task.evidence, job.task.root)
-            casefolder.build(work, records)
+            casefolder.build(work, records, creative.notes(job.session, records))
             self.spent[case_id] = 0.0
         else:
             (work / "violations.txt").write_text(

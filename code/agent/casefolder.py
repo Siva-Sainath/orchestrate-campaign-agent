@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import base64
 import csv
 import json
 import shutil
@@ -11,32 +10,16 @@ from contextlib import closing
 from pathlib import Path
 from typing import Any
 
-from creative import client_ads, heard
+from creative import heard
 from data import ROOT
-from media import frames, paths
 from plan import PLAN_SCHEMA
 from toolbox import load_tables
 
 DOCS = (ROOT / "problem_statement.md", ROOT / "dataset" / "output_json.md")
 
 
-def _media(folder: Path, records: dict[str, Any]) -> None:
-    for ad in client_ads(records):
-        target = folder / "media" / ad["ad_id"]
-        target.mkdir(parents=True, exist_ok=True)
-        files = paths(ad)
-        if files[0].suffix.lower() != ".mp4":
-            for number, source in enumerate(files, 1):
-                shutil.copyfile(source, target / f"card_{number}{source.suffix.lower()}")
-            continue
-        for seconds, url in frames(files[0]):
-            data = base64.b64decode(url.split(",", 1)[1])
-            (target / f"frame_{seconds:05.1f}s.jpg").write_bytes(data)
-        if spoken := heard(ad["ad_id"]):
-            (target / "speech.txt").write_text(spoken, encoding="utf-8")
-
-
-def build(folder: Path, records: dict[str, Any]) -> None:
+def build(folder: Path, records: dict[str, Any], seen: dict[str, Any]) -> None:
+    """`seen` is what the vision model reported for each client ad."""
     if folder.exists():
         shutil.rmtree(folder)
     folder.mkdir(parents=True)
@@ -51,4 +34,7 @@ def build(folder: Path, records: dict[str, Any]) -> None:
     (folder / "schema.json").write_text(json.dumps(PLAN_SCHEMA), encoding="utf-8")
     for source in DOCS:
         shutil.copyfile(source, folder / source.name)
-    _media(folder, records)
+    spoken = {ad: heard(ad) for ad in seen if heard(ad)}
+    (folder / "creatives.json").write_text(json.dumps(seen), encoding="utf-8")
+    if spoken:
+        (folder / "speech.json").write_text(json.dumps(spoken), encoding="utf-8")

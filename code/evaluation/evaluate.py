@@ -99,6 +99,7 @@ class Grader:
             "l2": two["score"] if decided(row) else 0.0,
             "l2_parts": two["parts"],
             "violations": two["violations"],
+            "unheld": two["unheld"],
             "claims": len(said),
             "l6": path["score"],
             "l6_parts": path["parts"],

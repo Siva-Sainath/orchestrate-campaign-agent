@@ -10,7 +10,9 @@ older ones. remaining_capacity 0 means fund nothing on that ad there.
 - A placement cap, a per-ad limit, any shared cap or block price stated in words, and the budget \
 all bind at once. Only eligible placements and the client's own ads may be funded.
 - A later report for the same delivery replaces the earlier one. A report that has not settled \
-is pending: never treat it as zero or as a pass. Fund a placement only if its limit metric is \
+is pending: never treat it as zero or as a pass. A pending report has no count or numerator, and \
+its settles_on names the day the value is expected. A report with a value and an empty settles_on \
+is settled and confirmed. Fund a placement only if its limit metric is \
 proven to pass. Add up separate delivery runs of the same ad in the same placement.
 - Spend plus unallocated_budget_usd equals the budget exactly. Leave money unallocated and say \
 why if nothing is proven to pass or the needed evidence is pending or missing.

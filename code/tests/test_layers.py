@@ -187,3 +187,11 @@ def test_l6_citing_a_record_never_read_scores_lower() -> None:
 def test_l6_an_id_is_not_read_just_because_a_longer_one_contains_it() -> None:
     events = [{"kind": "tool", "tool": "query", "output": "ad_12"}]
     assert l6_trajectory.ids_read(events, {"ad_1", "ad_12"}) == {"ad_12"}
+
+
+def test_l6_reading_the_saved_plan_back_counts_as_a_check() -> None:
+    wrote = {"kind": "tool", "tool": "bash", "args": "cat > plan.json <<EOF {}"}
+    read = {"kind": "tool", "tool": "bash", "args": "python -c 'json.load(open(\"plan.json\"))'"}
+    facts = l6_trajectory.Facts(set(), set(), set())
+    assert l6_trajectory.score([wrote], facts)["parts"]["checked"] == 0
+    assert l6_trajectory.score([wrote, read], facts)["parts"]["checked"] == 1

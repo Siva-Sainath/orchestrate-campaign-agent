@@ -181,7 +181,12 @@ def claims_hold(graded: Graded, said: list[dict[str, Any]]) -> float:
     if not said:
         return 1.0
     known = traceable(graded.task, graded.form, graded.row)
-    return float(sum(_claim_holds(c, graded.row, known) for c in said) / len(said))
+    return float((len(said) - len(unheld(graded, said, known))) / len(said))
+
+
+def unheld(graded: Graded, said: list[dict[str, Any]], known: list[float]) -> list[dict[str, Any]]:
+    """The claims code could not trace or that disagree with the plan."""
+    return [c for c in said if not _claim_holds(c, graded.row, known)]
 
 
 def violations(task: Task, form: ConstraintForm, row: dict[str, str]) -> list[str]:
@@ -200,4 +205,10 @@ def score(graded: Graded, said: list[dict[str, Any]]) -> dict[str, Any]:
         "comparisons": comparisons_valid(task, row),
         "claims": claims_hold(graded, said),
     }
-    return {"score": sum(parts.values()) / len(parts), "parts": parts, "violations": broken}
+    known = traceable(task, form, row)
+    return {
+        "score": sum(parts.values()) / len(parts),
+        "parts": parts,
+        "violations": broken,
+        "unheld": unheld(graded, said, known),
+    }

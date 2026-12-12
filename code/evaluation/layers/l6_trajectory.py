@@ -13,6 +13,17 @@ from typing import Any
 WEIGHTS = {"retrieval": 0.4, "checked": 0.2, "citations": 0.2, "first_time": 0.2}
 ID = re.compile(r"[A-Za-z][A-Za-z-]*_\d+")
 REPAIRED = 0.5
+READS_BACK = ("json.load", "read_text", "cat plan.json")
+
+
+def checked(events: list[dict[str, Any]]) -> bool:
+    """A design either records its own check, or its shell command read the saved plan back."""
+    return any(e.get("kind") == "check" for e in events) or any(
+        e.get("tool") == "bash"
+        and "plan.json" in str(e.get("args"))
+        and any(r in str(e.get("args")) for r in READS_BACK)
+        for e in events
+    )
 
 
 @dataclass(frozen=True)
@@ -48,7 +59,7 @@ def score(events: list[dict[str, Any]], facts: Facts) -> dict[str, Any]:
     unread = facts.cited - read
     parts = {
         "retrieval": len(facts.needed & read) / len(facts.needed) if facts.needed else 1.0,
-        "checked": float(any(e.get("kind") == "check" for e in events)),
+        "checked": float(checked(events)),
         "citations": 1 - len(unread) / len(facts.cited) if facts.cited else 1.0,
         "first_time": 1.0 if not sent_back else REPAIRED,
     }

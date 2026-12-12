@@ -91,7 +91,8 @@ def test_pipeline_queries_plans_is_criticised_and_reuses_its_analysis_on_repair(
 def test_the_freehand_folder_holds_only_gated_records_and_no_answers(tmp_path: Path) -> None:
     mine = task()
     folder = tmp_path / "work"
-    casefolder.build(folder, case_file(mine.request, mine.evidence))
+    seen = {"ad_12": {"elements": [], "hook": "a phone", "cta": "Order now"}}
+    casefolder.build(folder, case_file(mine.request, mine.evidence), seen)
     assert not list(folder.rglob("*sample_output*"))
     with closing(sqlite3.connect(folder / "case.sqlite")) as db:
         for table in ("outcome_reports", "secondary_reports", "ad_limits"):
@@ -100,7 +101,8 @@ def test_the_freehand_folder_holds_only_gated_records_and_no_answers(tmp_path: P
                 [mine.request["as_of"]],
             ).fetchone()
             assert late == (0,)
-    assert list((folder / "media").rglob("*.jpg"))
+    assert json.loads((folder / "creatives.json").read_text()) == seen
+    assert not list(folder.rglob("*.jpg"))
     assert (folder / "schema.json").exists()
 
 
