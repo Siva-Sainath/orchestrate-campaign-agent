@@ -11,6 +11,7 @@ from typing import Any
 
 PER_MILLION = 1_000_000
 CHARS_PER_TOKEN = 3
+TOKENS_PER_IMAGE = 1500
 LONG_CONTEXT_TOKENS = 272_000
 LEDGER = Path(__file__).with_name("spend.jsonl")
 
@@ -27,6 +28,7 @@ PRICES = {
     "gpt-6.1-terra": Price(1.00, 0.05, 5.00),
     "gpt-6.2-sol": Price(2.00, 0.10, 10.00),
     "gpt-6.3-astra": Price(8.00, 0.40, 40.00),
+    "text-embedding-3-small": Price(0.02, 0.02, 0.0),
 }
 
 
@@ -78,6 +80,17 @@ class Meter:
             self._write(actual - worst, {"in": usage.input_tokens, "out": usage.output_tokens})
         return response
 
+    def embed(self, client: Any, model: str, texts: list[str]) -> list[list[float]]:
+        price = PRICES[model].input / PER_MILLION
+        worst = sum(len(t) for t in texts) / CHARS_PER_TOKEN * price
+        self._reserve(worst)
+        response = client.embeddings.create(model=model, input=texts)
+        used = response.usage.prompt_tokens
+        with self.ledger.with_suffix(".lock").open("w") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            self._write(used * price - worst, {"in": used, "out": 0})
+        return [item.embedding for item in response.data]
+
     def _reserve(self, worst: float) -> None:
         caps = CAPS[self.bucket]
         with self.ledger.with_suffix(".lock").open("w") as lock:
@@ -97,7 +110,10 @@ class Meter:
 
 
 def _worst_case(price: Price, request: dict[str, Any]) -> float:
-    input_tokens = len(json.dumps(request, default=str)) // CHARS_PER_TOKEN
+    text = json.dumps(request, default=str)
+    images = text.split("data:image/")[1:]
+    encoded = sum(len(part.split('"', 1)[0]) for part in images)
+    input_tokens = (len(text) - encoded) // CHARS_PER_TOKEN + len(images) * TOKENS_PER_IMAGE
     if input_tokens > LONG_CONTEXT_TOKENS:
         raise BudgetExceededError("request is large enough for long-context pricing")
     output_tokens: int = request["max_output_tokens"]

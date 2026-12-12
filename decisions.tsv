@@ -20,3 +20,4 @@ ts	phase	decision	why	evidence	result
 2026-12-12T16:32:11Z	round2	do not apply caps that have not started (user pushed back on Claude's advice)	all 68 start after the decision deadline; statement says use evidence at as_of	code/core/rules.py	fixed
 2026-12-12T16:32:11Z	round2	Freehand trial matches hand answers on 12 of 12 hard cases; own designs 10 of 12; graph recommendation withdrawn	tuning cases cannot separate designs	code/experiments/freehand	user to choose A, B or C
 2026-12-12T17:00:39Z	stress	math-by-model setups did not overshoot in 18 constraint runs; code-math graph overshot shared cap 3 times	checker caught 3 first-answer breaks in our model-math setup	code/evaluation/stress.py	user to choose next design
+2026-12-12T17:31:03Z	agent-v1	built tool-using agent with retrieval; reverted metric-definitions prompt change (85.5 to 64.6)	retrieval showed no reliable gain; A/B backtest at chance 40/84	synthetic_data/agent/*.csv	user to choose sol rerun or graph

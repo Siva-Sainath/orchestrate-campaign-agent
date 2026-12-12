@@ -18,14 +18,14 @@ def send(row: dict[str, Any], sent: Any = None, received: Any = None) -> None:
     langfuse = client()
     if langfuse is None:
         return
-    failed = "error" in row
+    failed = "error" in row or "why" in row
     fields: dict[str, Any] = {
         "name": f"{row['case']}:{row['stage']}",
         "input": sent,
         "output": received,
         "metadata": {k: row[k] for k in ("case", "effort", "seconds") if k in row},
         "level": "ERROR" if failed else "DEFAULT",
-        "status_message": row.get("error"),
+        "status_message": row.get("error") or str(row.get("why", "")) or None,
     }
     if failed:
         langfuse.start_observation(as_type="guardrail", **fields).end()

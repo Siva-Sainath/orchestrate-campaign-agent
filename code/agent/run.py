@@ -7,10 +7,12 @@ from __future__ import annotations
 
 import argparse
 import dataclasses
+import os
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import agentic
 import freehand
 import graph
 import openai
@@ -26,6 +28,7 @@ from rules import check
 from task import Task
 
 from budget import BudgetExceededError, Meter
+from case_memory import CaseMemory
 
 Design = Callable[[Task, Session], dict[str, str]]
 DESIGNS: dict[str, Design] = {
@@ -64,12 +67,19 @@ def guarded(task: Task, design: Design, session: Session) -> dict[str, str]:
     return row
 
 
+def _agent(args: argparse.Namespace, client: openai.OpenAI, meter: Meter) -> Design:
+    memory = None if args.retrieval == "off" else CaseMemory.load(client, meter)
+    return agentic.Agent(memory, args.retrieval).solve
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--design", choices=[*DESIGNS, "baseline"], required=True)
+    parser.add_argument("--design", choices=[*DESIGNS, "agent", "baseline"], default="agent")
+    parser.add_argument("--retrieval", choices=["off", "loo", "loco"], default="loo")
+    parser.add_argument("--case", help="run a single case_id from the requests file")
     parser.add_argument("--requests", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--model", default="gpt-6-luna")
+    parser.add_argument("--model", default=os.environ.get("AGENT_MODEL", "gpt-6-luna"))
     parser.add_argument("--effort", default="medium")
     parser.add_argument("--bucket", default="bakeoff")
     parser.add_argument("--workers", type=int, default=5)
@@ -77,27 +87,28 @@ def parse_args() -> argparse.Namespace:
 
 
 def main() -> int:
-    args = parse_args()
     load_dotenv(Path(__file__).resolve().parents[1] / ".env")
+    args = parse_args()
     evidence = Evidence()
     cases = load_cases(args.requests)
     requests = read_csv(args.requests)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     trace = Trace(args.out.with_suffix(".trace.jsonl"))
     trace.path.unlink(missing_ok=True)
-    tasks = [Task(cases[c], r, evidence) for c, r in requests.items()]
+    tasks = [Task(cases[c], r, evidence) for c, r in requests.items() if args.case in (None, c)]
     if args.design == "baseline":
         rows = [plan(t) for t in tasks]
     else:
         client = openai.OpenAI(max_retries=2, timeout=180)
         meter = Meter(args.bucket, f"{args.design}-{args.model}-{args.effort}")
+        design = DESIGNS.get(args.design) or _agent(args, client, meter)
         base = Session(client, meter, trace, args.model, args.effort)
         with ThreadPoolExecutor(args.workers) as pool:
             rows = list(
                 pool.map(
                     lambda t: guarded(
                         t,
-                        DESIGNS[args.design],
+                        design,
                         dataclasses.replace(base, case_id=t.request["case_id"]),
                     ),
                     tasks,
