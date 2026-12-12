@@ -189,10 +189,8 @@ def metamorphic_plan(stress: dict[str, list[str]], seed: int = SEED) -> list[tup
     return list(zip(cases, deal, strict=True))
 
 
-def build_metamorphic(
-    out: Path, requests: dict[str, Request], stress: dict[str, list[str]], words: Any
-) -> list[dict[str, Any]]:
-    evidence = Evidence()
+def build_metamorphic(out: Path, stress: dict[str, list[str]], words: Any) -> list[dict[str, Any]]:
+    evidence, requests = Evidence(), read_csv(DATASET / "marketing_requests.csv")
     built = []
     for case_id, relation in metamorphic_plan(stress):
         request = dict(requests[case_id])
@@ -224,9 +222,8 @@ def swap_ads(folder: Path, scopes: list[str], pair: tuple[str, str]) -> None:
         )
 
 
-def build_pairs(
-    out: Path, requests: dict[str, Request], stress: dict[str, list[str]]
-) -> list[dict[str, Any]]:
+def build_pairs(out: Path, stress: dict[str, list[str]]) -> list[dict[str, Any]]:
+    requests = read_csv(DATASET / "marketing_requests.csv")
     rng = random.Random(SEED + 2)  # noqa: S311  # sampling test cases, not secrets
     evidence = Evidence()
     cases = [c for name in stress for c in stress[name] if two_biggest_ads(requests[c], evidence)]
@@ -257,8 +254,8 @@ def build(out: Path = OUT, words: Any = None) -> dict[str, Any]:
         "T": [c for c in samples if c not in hidden],
         "H": sorted(hidden),
         "S": stress,
-        "M": build_metamorphic(out, requests, stress, words),
-        "P": build_pairs(out, requests, stress),
+        "M": build_metamorphic(out, stress, words),
+        "P": build_pairs(out, stress),
     }
     (out / "manifest.json").write_text(json.dumps(manifest, indent=1), encoding="utf-8")
     return manifest

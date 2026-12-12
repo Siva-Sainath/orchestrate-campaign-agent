@@ -3,11 +3,10 @@ from collections import Counter
 from pathlib import Path
 
 import pytest
+import sets
 from data import DATASET, load_cases, read_csv
 from evidence import Evidence, case_file
-from strata import STRATA
-
-import sets
+from strata import STRATA, membership
 
 
 @pytest.fixture(scope="module")
@@ -35,7 +34,7 @@ def test_every_stress_case_has_its_stratum_pattern(built: tuple[Path, dict[str, 
 
 def test_the_same_seed_gives_the_same_sets(built: tuple[Path, dict[str, object]]) -> None:
     requests = read_csv(DATASET / "marketing_requests.csv")
-    assert sets.pick_stress(sets.membership(requests, Evidence())) == built[1]["S"]
+    assert sets.pick_stress(membership(requests, Evidence())) == built[1]["S"]
 
 
 def test_every_relation_is_used(built: tuple[Path, dict[str, object]]) -> None:
