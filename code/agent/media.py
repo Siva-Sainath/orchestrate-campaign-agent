@@ -1,13 +1,15 @@
 """Turn each ad's image or video into timestamped text once, then reuse it.
 
-python3 agent/media.py            describe every ad not yet in the cache
+python3 agent/media.py [--model NAME]   describe every ad not yet cached for that model
 """
 
 from __future__ import annotations
 
+import argparse
 import base64
 import io
 import json
+import os
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -22,7 +24,7 @@ from faster_whisper import WhisperModel  # type: ignore[import-untyped]
 from budget import Meter
 
 CACHE = ROOT / "code" / "memory" / "media_notes.json"
-MODEL = "gpt-6-luna"
+DEFAULT_MODEL = "gpt-6-luna"
 FRAMES = 8
 WIDTH = 640
 PROMPT = (
@@ -80,12 +82,21 @@ def _content(files: list[Path], spoken: str) -> list[dict[str, str]]:
     return parts
 
 
+def cache_for(model: str) -> Path:
+    """Each vision model keeps its own notes, so two can be compared."""
+    return CACHE if model == DEFAULT_MODEL else CACHE.with_name(f"media_notes.{model}.json")
+
+
 def main() -> int:
     load_dotenv(ROOT / "code" / ".env")
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--model", default=os.environ.get("VISION_MODEL", DEFAULT_MODEL))
+    model = parser.parse_args().model
+    cache = cache_for(model)
     client = openai.OpenAI(max_retries=3, timeout=120)
     meter = Meter("bakeoff", "media-notes")
-    CACHE.parent.mkdir(exist_ok=True)
-    notes = json.loads(CACHE.read_text()) if CACHE.exists() else {}
+    cache.parent.mkdir(exist_ok=True)
+    notes = json.loads(cache.read_text()) if cache.exists() else {}
     todo = [a for a in table("ads") if a["ad_id"] not in notes and a["media_path"]]
     whisper = WhisperModel("base", device="cpu", compute_type="int8")
     spoken = {
@@ -96,7 +107,7 @@ def main() -> int:
         heard = spoken.get(ad["ad_id"], "")
         content = _content(paths(ad), heard)
         request = {
-            "model": MODEL,
+            "model": model,
             "input": [{"role": "user", "content": content}],
             "reasoning": {"effort": "low"},
             "max_output_tokens": 1500,
@@ -107,7 +118,7 @@ def main() -> int:
 
     with ThreadPoolExecutor(5) as pool:
         notes.update(dict(pool.map(describe, todo)))
-    CACHE.write_text(json.dumps(notes, indent=1, sort_keys=True))
+    cache.write_text(json.dumps(notes, indent=1, sort_keys=True))
     print(f"{len(notes)} ads described, {len(spoken)} videos transcribed")
     return 0
 

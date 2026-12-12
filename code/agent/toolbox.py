@@ -3,14 +3,14 @@
 from __future__ import annotations
 
 import json
+import os
 import sqlite3
 from pathlib import Path
 from typing import Any
 
-from data import ROOT
 from evidence import Evidence, case_file
+from media import DEFAULT_MODEL, cache_for
 
-MEDIA = ROOT / "code" / "memory" / "media_notes.json"
 MAX_ROWS = 60
 MAX_STEPS_PER_QUERY = 2_000_000
 TABLES = (
@@ -42,8 +42,10 @@ class CaseDatabase:
         columns = list(rows[0])
         self.db.execute(f"create table {name} ({', '.join(columns)})")
         marks = ", ".join("?" * len(columns))
+        # Table and column names come from our own constants and schema, never from a request.
         self.db.executemany(
-            f"insert into {name} values ({marks})", [[r[c] for c in columns] for r in rows]
+            f"insert into {name} values ({marks})",  # noqa: S608
+            [[r[c] for c in columns] for r in rows],
         )
 
     def schema(self) -> str:
@@ -63,8 +65,9 @@ class CaseDatabase:
         more = " (truncated, narrow the query)" if len(rows) > MAX_ROWS else ""
         return json.dumps([dict(zip(names, r, strict=True)) for r in rows[:MAX_ROWS]]) + more
 
-    def media(self, ad_id: str, cache: Path = MEDIA) -> str:
+    def media(self, ad_id: str, cache: Path | None = None) -> str:
         if ad_id not in {a["ad_id"] for a in self.records["ads"]}:
             return "that ad is not part of this case"
+        cache = cache or cache_for(os.environ.get("VISION_MODEL", DEFAULT_MODEL))
         notes = json.loads(cache.read_text()) if cache.exists() else {}
         return json.dumps(notes.get(ad_id, "no description available for this creative"))

@@ -11,6 +11,7 @@ import argparse
 import datetime
 import json
 import sys
+from datetime import UTC
 from pathlib import Path
 from typing import Any
 
@@ -135,7 +136,7 @@ def report(label: str, marks: list[dict[str, float]]) -> float:
 def record_run(label: str, marks: list[dict[str, float]]) -> None:
     """One line per configuration, so architectures can be compared later."""
     row = [
-        datetime.datetime.now().isoformat(timespec="seconds"),
+        datetime.datetime.now(tz=UTC).isoformat(timespec="seconds"),
         label,
         f"{sum(map(total, marks)) / len(marks):.1f}",
         str(sum(total(m) == 0 for m in marks)),

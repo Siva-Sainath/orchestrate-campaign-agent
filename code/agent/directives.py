@@ -75,7 +75,7 @@ class Directives:
     @classmethod
     def parse(cls, raw: dict[str, Any], question: str) -> Directives:
         """Money figures are only accepted if the client actually wrote them."""
-        stated = {n for n in _numbers(question)}
+        stated = set(_numbers(question))
         return cls(
             exclude=frozenset((x["ad_id"], x["scope_id"]) for x in raw.get("exclude", [])),
             value_per_outcome={

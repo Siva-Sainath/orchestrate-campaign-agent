@@ -8,6 +8,7 @@ from __future__ import annotations
 import datetime
 import json
 import sys
+from datetime import UTC
 from pathlib import Path
 
 from bench import score_all, total
@@ -36,7 +37,7 @@ def main() -> int:
     mean = {k: sum(m[k] for m in marks) / len(marks) for k in marks[0]}
     said = sum(t for _, t in checks)
     row = [
-        datetime.datetime.now().isoformat(timespec="seconds"),
+        datetime.datetime.now(tz=UTC).isoformat(timespec="seconds"),
         label,
         f"{sum(map(total, marks)) / len(marks):.1f}",
         *(f"{mean[k]:.2f}" for k in ("funding", "metrics", "evidence", "comparisons")),

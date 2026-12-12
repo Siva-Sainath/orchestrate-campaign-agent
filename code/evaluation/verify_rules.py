@@ -41,7 +41,7 @@ def placement_worlds(r: Any) -> Iterator[tuple[Any, Any, bool]]:
         scope = r.Scope(eligible, cap, {"a": tuple(limits)})
         case = r.Case(9, NOW, {"s1": scope}, frozenset({"a", "b"}), {})
         for ad, where, first, second in itertools.product(
-            ("a", "b", "peer"), ("s1", "other"), range(1, 5), range(0, 3)
+            ("a", "b", "peer"), ("s1", "other"), range(1, 5), range(3)
         ):
             allocs = [(ad, where, first)] + ([(ad, where, second)] if second else [])
             total = first + second

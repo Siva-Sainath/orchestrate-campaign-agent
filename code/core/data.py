@@ -20,7 +20,7 @@ def table(name: str, root: Path = DATASET) -> list[dict[str, Any]]:
     uri = f"file:{root / name}.sqlite?mode=ro"
     with closing(sqlite3.connect(uri, uri=True)) as db:
         db.row_factory = sqlite3.Row
-        return [dict(row) for row in db.execute(f"select * from {name}")]
+        return [dict(row) for row in db.execute(f"select * from {name}")]  # noqa: S608  # names are ours, never from a request
 
 
 def read_csv(path: Path) -> dict[str, dict[str, str]]:

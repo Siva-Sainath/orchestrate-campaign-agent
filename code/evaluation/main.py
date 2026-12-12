@@ -10,6 +10,7 @@ import argparse
 import datetime
 import json
 import sys
+from datetime import UTC
 from pathlib import Path
 
 from data import DATASET, ROOT, load_cases, parse_plan, read_csv
@@ -34,7 +35,7 @@ def run_rules(plans: Path, requests: Path) -> int:
 
 def record_peek(reason: str, held: object) -> None:
     with PEEKS.open("a", encoding="utf-8") as log:
-        entry = {"at": datetime.datetime.now().isoformat(), "why": reason, "held": held}
+        entry = {"at": datetime.datetime.now(tz=UTC).isoformat(), "why": reason, "held": held}
         log.write(json.dumps(entry) + "\n")
 
 

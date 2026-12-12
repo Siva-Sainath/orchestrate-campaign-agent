@@ -18,7 +18,7 @@ from typing import Any
 import openai
 from data import ROOT, table
 from dotenv import load_dotenv
-from toolbox import MEDIA
+from media import CACHE as MEDIA
 
 from budget import Meter
 
