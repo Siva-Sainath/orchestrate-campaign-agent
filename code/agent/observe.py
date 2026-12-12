@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import subprocess
 from functools import lru_cache
 from typing import Any
 
@@ -14,16 +15,35 @@ def client() -> Langfuse | None:
     return Langfuse() if os.environ.get("LANGFUSE_PUBLIC_KEY") else None
 
 
+def trace_id(subject: str) -> str:
+    """The same "run:case" always means the same trace."""
+    return str(Langfuse.create_trace_id(seed=subject))
+
+
+@lru_cache(maxsize=1)
+def commit() -> str:
+    """The code version a trace came from; unknown outside a git checkout."""
+    done = subprocess.run(  # fixed arguments
+        ["git", "rev-parse", "--short", "HEAD"],  # noqa: S607
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return done.stdout.strip() or "unknown"
+
+
 def send(row: dict[str, Any], sent: Any = None, received: Any = None) -> None:
     langfuse = client()
     if langfuse is None:
         return
     failed = "error" in row or "why" in row
+    kept = ("case", "run", "effort", "seconds")
     fields: dict[str, Any] = {
+        "trace_context": {"trace_id": trace_id(f"{row['run']}:{row['case']}")},
         "name": f"{row['case']}:{row['stage']}",
         "input": sent,
         "output": received,
-        "metadata": {k: row[k] for k in ("case", "effort", "seconds") if k in row},
+        "metadata": {**{k: row[k] for k in kept if k in row}, "commit": commit()},
         "level": "ERROR" if failed else "DEFAULT",
         "status_message": row.get("error") or str(row.get("why", "")) or None,
     }
@@ -47,12 +67,12 @@ def score(subject: str, name: str, value: float) -> bool:
     langfuse = client()
     if langfuse is None:
         return False
-    trace_id = Langfuse.create_trace_id(seed=subject)
+    found = trace_id(subject)
     langfuse.create_score(
         name=name,
         value=float(value),
-        trace_id=trace_id,
-        score_id=f"{trace_id}-{name}",
+        trace_id=found,
+        score_id=f"{found}-{name}",
         data_type="NUMERIC",
         comment=subject,
     )

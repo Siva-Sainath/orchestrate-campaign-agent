@@ -45,8 +45,13 @@ def without_images(value: Any) -> Any:
 class Trace:
     path: Path
     lock: threading.Lock = field(default_factory=threading.Lock)
+    run: str = ""
+
+    def __post_init__(self) -> None:
+        self.run = self.run or f"{self.path.name.split('.')[0]}-{int(time.time())}"
 
     def write(self, row: dict[str, Any], sent: Any = None, received: Any = None) -> None:
+        row = {"run": self.run, **row}
         if row.get("kind") != "context":
             send(row, sent, received)
         with self.lock, self.path.open("a", encoding="utf-8") as handle:

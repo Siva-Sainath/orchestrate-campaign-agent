@@ -25,6 +25,7 @@ from layers import l0_contract, l1_samples, l2_verifiable, l4_judge, l6_trajecto
 from layers.rows import cited, decided
 from llm import Session, Trace
 from observe import flush, score
+from settings import model
 from task import Task
 
 from budget import Meter
@@ -116,13 +117,17 @@ class Grader:
         return found
 
     def publish(self, scores: dict[str, dict[str, Any]]) -> None:
+        judge = model("judge")
         with self.args.run.with_suffix(".trace.jsonl").open("a", encoding="utf-8") as handle:
             for case_id, found in scores.items():
                 for layer in LAYERS:
                     if layer in found:
                         entry = {"case": case_id, "stage": "score", "layer": layer}
                         handle.write(json.dumps({**entry, "value": found[layer]}) + "\n")
-                        score(f"{self.args.name}:{case_id}", layer, found[layer])
+                        events = self.events.get(case_id, [])
+                        run = next((e["run"] for e in events if "run" in e), self.args.name)
+                        name = f"{layer}:{judge}" if layer == "l4" else layer
+                        score(f"{run}:{case_id}", name, found[layer])
 
 
 def summary(scores: dict[str, dict[str, Any]]) -> dict[str, Any]:
