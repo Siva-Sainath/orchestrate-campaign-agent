@@ -1,0 +1,15 @@
+at	config	score	funding	metrics	evidence	comparisons	grounded	usd	sec_per_case	fallbacks
+2026-12-12T21:13:54	baseline, none none	97.3	1.00	1.00	0.81	0.92	n/a	0.0000	0.0	0
+2026-12-12T21:15:12	single, gpt-6-luna medium	98.4	1.00	1.00	0.84	1.00	0.952	0.0647	15.3	0
+2026-12-12T21:16:16	pipeline, gpt-6-luna medium	95.4	0.96	1.00	0.84	0.92	0.958	0.0505	11.2	0
+2026-12-12T21:17:18	graph, gpt-6-luna medium	98.3	1.00	1.00	0.83	1.00	0.936	0.0490	11.4	0
+2026-12-12T21:19:06	freehand, gpt-6-luna medium	90.6	0.94	0.82	0.84	1.00	0.975	0.0657	20.7	0
+2026-12-12T21:20:23	freehand, gpt-6.2-sol low	95.9	0.96	0.98	0.84	1.00	0.960	0.6741	14.5	0
+2026-12-12T21:21:17	pipeline, gpt-6.2-sol low	98.4	1.00	1.00	0.84	1.00	0.954	0.6963	10.3	0
+2026-12-12T21:22:58	single, gpt-6-luna medium, repeat 2	97.8	1.00	0.98	0.83	1.00	0.951	0.0564	15.5	0
+2026-12-12T21:24:03	pipeline, gpt-6-luna medium, repeat 2	97.9	1.00	1.00	0.83	0.96	0.947	0.0302	11.9	0
+2026-12-12T21:25:03	graph, gpt-6-luna medium, repeat 2	98.3	1.00	1.00	0.83	1.00	0.919	0.0298	11.4	0
+2026-12-12T21:26:26	single, gpt-6-luna medium, repeat 3	98.4	1.00	1.00	0.84	1.00	0.949	0.0573	15.1	0
+2026-12-12T21:27:32	pipeline, gpt-6-luna medium, repeat 3	96.0	0.96	1.00	0.82	1.00	0.966	0.0312	12.3	0
+2026-12-12T21:28:31	graph, gpt-6-luna medium, repeat 3	98.3	1.00	1.00	0.83	1.00	0.944	0.0298	11.3	0
+2026-12-12T21:31:08	baseline, after block fix	97.3	1.00	1.00	0.81	0.92	n/a	0.0000	0.0	0
