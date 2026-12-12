@@ -64,5 +64,5 @@ def test_unpriced_model_is_refused(tmp_path: Path) -> None:
         meter(tmp_path).create(FakeClient(), {**request(10), "model": "unknown"})
 
 
-def test_the_bakeoff_bucket_is_thirty_one_dollars_and_each_experiment_five() -> None:
-    assert (CAPS["bakeoff"].bucket, CAPS["bakeoff"].experiment) == (31.0, 5.0)
+def test_the_bakeoff_bucket_is_forty_dollars_and_each_experiment_five() -> None:
+    assert (CAPS["bakeoff"].bucket, CAPS["bakeoff"].experiment) == (40.0, 5.0)

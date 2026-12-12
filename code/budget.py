@@ -38,7 +38,7 @@ class Caps:
     experiment: float
 
 
-CAPS = {"bakeoff": Caps(31.0, 5.0), "final": Caps(65.0, 65.0)}
+CAPS = {"bakeoff": Caps(40.0, 5.0), "final": Caps(65.0, 65.0)}
 
 
 class BudgetExceededError(RuntimeError):
