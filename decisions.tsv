@@ -17,3 +17,5 @@ ts	phase	decision	why	evidence	result
 2026-12-12T16:00:25Z	round1	code does money math; model reads and advises	freehand 95.9 vs 98.4 on same strong model and 90.6 on cheap	code/evaluation/scoreboard.tsv	recommended, user to approve
 2026-12-12T16:00:25Z	round1	graph, single and pipeline not separable on dev; graph is cheapest and steadiest	3 repeats each	code/evaluation/scoreboard.tsv	user to choose design
 2026-12-12T16:02:33Z	fix	one-block choices priced from recorded ad limits and ranked on projected count	case_477: 2 of 3 designs funded the wrong block	code/tests/test_agent.py	fixed and tested
+2026-12-12T16:32:11Z	round2	do not apply caps that have not started (user pushed back on Claude's advice)	all 68 start after the decision deadline; statement says use evidence at as_of	code/core/rules.py	fixed
+2026-12-12T16:32:11Z	round2	Freehand trial matches hand answers on 12 of 12 hard cases; own designs 10 of 12; graph recommendation withdrawn	tuning cases cannot separate designs	code/experiments/freehand	user to choose A, B or C
