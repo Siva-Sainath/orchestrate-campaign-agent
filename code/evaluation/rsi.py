@@ -15,7 +15,7 @@ from dataclasses import replace
 from typing import Any
 
 import run
-from decide import Design
+from decide import MODEL_ERRORS, Design
 from job import Feedback, Job
 from layers import l2_verifiable as l2
 from plan import to_row
@@ -50,22 +50,36 @@ def problems(job: Job, row: dict[str, str]) -> list[str]:
     return found
 
 
+def _revision(job: Job, design: Design, previous: Feedback) -> tuple[dict[str, Any], list[str]]:
+    """A verified revision and what is still wrong with it; raises if it cannot be had."""
+    better = design(replace(job, feedback=previous))
+    broken = verify(job.task, job.form, better)
+    if broken:
+        raise ValueError(f"revision broke a rule: {broken[0]}")
+    return better, problems(job, to_row(job.task.request["case_id"], better))
+
+
 def looped(design: Design, rounds: int) -> Design:
+    """Keep the best verified plan; stop as soon as a revision is not strictly better."""
+
     def revise(job: Job) -> dict[str, Any]:
         raw = design(job)
-        for turn in range(rounds):
-            if verify(job.task, job.form, raw):
-                break
+        if verify(job.task, job.form, raw):
+            return raw
+        case_id, trace = job.session.case_id, job.session.trace
+        try:
             found = problems(job, to_row(job.task.request["case_id"], raw))
-            if not found:
-                break
-            job.session.trace.write(
-                {"case": job.session.case_id, "stage": "review", "turn": turn, "why": found[:6]}
-            )
-            better = design(replace(job, feedback=Feedback(raw, found)))
-            if verify(job.task, job.form, better):
-                break
-            raw = better
+            for turn in range(rounds):
+                if not found:
+                    break
+                entry = {"case": case_id, "stage": "review", "turn": turn, "why": found[:6]}
+                trace.write(entry)
+                better, left = _revision(job, design, Feedback(raw, found))
+                if len(left) >= len(found):
+                    break
+                raw, found = better, left
+        except MODEL_ERRORS as error:
+            trace.write({"case": case_id, "stage": "review_dropped", "why": [repr(error)[:200]]})
         return raw
 
     return revise

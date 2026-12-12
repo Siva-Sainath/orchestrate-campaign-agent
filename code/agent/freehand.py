@@ -114,8 +114,8 @@ class Freehand:
                 "\n".join(job.feedback.violations), encoding="utf-8"
             )
             task += (
-                "\n\nYour earlier plan.json broke the rules listed in violations.txt. Fix "
-                "plan.json."
+                "\n\nA check of your earlier plan.json found the problems listed in "
+                "violations.txt. Work each one out again from the records and fix plan.json."
             )
         self._run(job.session, (work, home), task)
         return self._plan(work)
