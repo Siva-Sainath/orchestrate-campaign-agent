@@ -1,0 +1,19 @@
+#!/bin/sh
+cd "$(dirname "$0")/code" || exit 1
+osascript -e 'text returned of (display dialog "Paste your OpenAI API key. It is saved only to code/.env on this Mac." default answer "" with hidden answer with title "Orchestrate: set API key" giving up after 120)' 2>/dev/null |
+python3 -I -c '
+import os, sys
+from pathlib import Path
+
+key = sys.stdin.read().strip()
+if not key.startswith("sk-") or len(key) < 20 or any(c.isspace() for c in key):
+    sys.exit("nothing saved: that does not look like an OpenAI key")
+path = Path(".env")
+lines = path.read_text().splitlines() if path.exists() else []
+kept = [line for line in lines if not line.startswith("OPENAI_API_KEY=")]
+descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+with os.fdopen(descriptor, "w") as handle:
+    handle.write("\n".join([*kept, "OPENAI_API_KEY=" + key]) + "\n")
+path.chmod(0o600)
+print("key saved to code/.env")
+'

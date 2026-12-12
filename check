@@ -1,0 +1,10 @@
+#!/bin/sh
+cd "$(dirname "$0")/code" || exit 1
+if grep -rIlE 'sk-(ant-|proj-|svcacct-)?[A-Za-z0-9_-]{32,}' .. --exclude=.env --exclude-dir=.venv --exclude-dir=.git; then
+  echo "secret found in the files above"; exit 1
+fi
+uv run -q ruff check . || exit 1
+uv run -q ruff format --check . || exit 1
+uv run -q mypy --no-error-summary budget.py core agent evaluation tests || exit 1
+uv run -q pytest -q --cov=core --cov=agent --cov=evaluation --cov=budget --cov-report=term-missing:skip-covered || exit 1
+uv run -q env PYTHONPATH=core:evaluation python evaluation/main.py score ../dataset/sample_output.csv || exit 1

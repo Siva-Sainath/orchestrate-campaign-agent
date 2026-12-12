@@ -1,0 +1,45 @@
+[project]
+name = "campaign-agent"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = [
+    "pydantic",
+    "python-dotenv",
+    "faster-whisper",
+    "av<17",
+    "openai>=3.68.0",
+    "networkx>=3.7",
+    "langfuse>=5.3.0",
+]
+
+[dependency-groups]
+dev = [
+    "ruff",
+    "mypy",
+    "pytest",
+    "pytest-cov",
+    "types-networkx>=3.6.1.20261204",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "SIM", "C90", "PL", "PT", "PTH", "RUF", "ERA"]
+
+[tool.ruff.lint.pylint]
+max-args = 3
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["PLR2004"]
+"evaluation/verify_rules.py" = ["PLR2004"]
+
+[tool.mypy]
+strict = true
+mypy_path = "core:agent:evaluation:."
+
+[tool.pytest.ini_options]
+pythonpath = ["evaluation", "core", "agent", "."]
+testpaths = ["tests"]
+filterwarnings = ["error"]

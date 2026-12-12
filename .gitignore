@@ -1,0 +1,16 @@
+.env
+.venv/
+__pycache__/
+.*_cache/
+.coverage
+*.zip
+log.txt
+agent-trace/
+synthetic_data/
+spend.jsonl
+spend.lock
+holdout_peeks.log
+/output.csv
+submission-stage/
+.claude/settings.local.json
+.claude/kernel_usage.json
