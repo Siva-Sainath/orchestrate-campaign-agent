@@ -47,17 +47,20 @@ def stated_form(events: list[dict[str, Any]]) -> ConstraintForm:
     return ConstraintForm.model_validate(done["form"]) if done else ConstraintForm(limits=[])
 
 
+def worked_answers(requests: dict[str, dict[str, str]]) -> dict[str, dict[str, str]]:
+    """Case numbers repeat across files, so the whole request must match."""
+    samples = read_csv(DATASET / "sample_marketing_requests.csv")
+    answers = read_csv(DATASET / "sample_output.csv")
+    return {c: answers[c] for c, r in requests.items() if samples.get(c) == r}
+
+
 class Grader:
     def __init__(self, args: argparse.Namespace) -> None:
         self.args = args
         self.evidence = Evidence(args.dataset)
         self.cases = load_cases(args.requests, args.dataset)
         self.requests = read_csv(args.requests)
-        self.worked = (
-            read_csv(DATASET / "sample_output.csv")
-            if args.requests.name in ("T.csv", "H.csv", "sample_marketing_requests.csv")
-            else {}
-        )
+        self.worked = worked_answers(self.requests)
         self.events = read_events(args.run)
         OUT.mkdir(parents=True, exist_ok=True)
         self.session = Session(

@@ -37,3 +37,10 @@ def test_a_run_of_worked_answers_is_graded_on_every_layer(
     assert 0 < result["l6"] < 1
     assert result["seconds"] == 2.0
     assert '"stage": "score"' in run.with_suffix(".trace.jsonl").read_text()
+
+
+def test_worked_answers_apply_only_to_the_very_same_request() -> None:
+    samples = read_csv(DATASET / "sample_marketing_requests.csv")
+    changed = {**samples["case_02"], "as_of": "2000-01-01"}
+    asked = {"case_01": samples["case_01"], "case_02": changed}
+    assert set(evaluate.worked_answers(asked)) == {"case_01"}
