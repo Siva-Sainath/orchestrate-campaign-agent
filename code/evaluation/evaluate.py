@@ -19,7 +19,7 @@ from typing import Any
 import openai
 from data import DATASET, ROOT, load_cases, read_csv
 from dotenv import load_dotenv
-from evidence import Evidence, case_file
+from evidence import Evidence, case_file, record_ids
 from form import ConstraintForm
 from layers import l0_contract, l1_samples, l2_verifiable, l4_judge, l6_trajectory
 from layers.rows import cited, decided
@@ -54,6 +54,16 @@ def worked_answers(requests: dict[str, dict[str, str]]) -> dict[str, dict[str, s
     return {c: answers[c] for c, r in requests.items() if samples.get(c) == r}
 
 
+def trajectory(
+    events: list[dict[str, Any]], records: dict[str, Any], run: tuple[list[Any], set[str]]
+) -> dict[str, Any]:
+    results, refs = run
+    facts = l6_trajectory.Facts(
+        l6_trajectory.needed_ids(records, results), record_ids(records), refs
+    )
+    return l6_trajectory.score(events, facts)
+
+
 class Grader:
     def __init__(self, args: argparse.Namespace) -> None:
         self.args = args
@@ -79,23 +89,8 @@ class Grader:
         graded = l2_verifiable.Graded(task, stated_form(events), row)
         said = l2_verifiable.claims(session, row) if decided(row) else []
         two = l2_verifiable.score(graded, said)
-        known = set().union(
-            *(
-                {str(r.get(k)) for r in records[s]}
-                for s, k in (
-                    ("scopes", "scope_id"),
-                    ("ads", "ad_id"),
-                    ("deliveries", "delivery_id"),
-                    ("outcome_reports", "report_id"),
-                    ("secondary_reports", "report_id"),
-                    ("ab_tests", "comparison_id"),
-                    ("ad_limits", "limit_id"),
-                    ("video_segments", "segment_report_id"),
-                )
-            )
-        )
-        needed = l6_trajectory.needed_ids(records, task.evidence.results(task.request))
-        path = l6_trajectory.score(events, l6_trajectory.Facts(needed, known, cited(row)))
+        results = task.evidence.results(task.request)
+        path = trajectory(events, records, (results, cited(row)))
         found: dict[str, Any] = {
             "decided": decided(row),
             "l0": float(not l0_contract.problems(row)),

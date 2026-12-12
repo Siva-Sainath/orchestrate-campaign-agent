@@ -8,6 +8,7 @@ from typing import Any
 import evaluate
 import pytest
 from data import DATASET, read_csv
+from evidence import Evidence, case_file
 from layers import l2_verifiable
 from plan import write
 
@@ -44,3 +45,11 @@ def test_worked_answers_apply_only_to_the_very_same_request() -> None:
     changed = {**samples["case_02"], "as_of": "2000-01-01"}
     asked = {"case_01": samples["case_01"], "case_02": changed}
     assert set(evaluate.worked_answers(asked)) == {"case_01"}
+
+
+def test_citing_the_request_itself_is_not_an_unread_citation() -> None:
+    request = read_csv(DATASET / "sample_marketing_requests.csv")["case_01"]
+    records = case_file(request, Evidence())
+    events = [{"kind": "context", "text": "case_01"}]
+    path = evaluate.trajectory(events, records, ([], {"case_01"}))
+    assert path["parts"]["citations"] == 1.0

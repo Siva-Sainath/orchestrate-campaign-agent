@@ -58,6 +58,7 @@ Scores: mean over the 25 tuning samples unless stated. "Hard" = 12 hand-checked 
 | 22 | An exclusion that names no ad or scope is dropped | it meant "all", so no plan could pass | T8 case_15 decided afterwards; case_04 and case_15 rerun for pipeline and Freehand |
 | 23 | Graph database locked across processes | the tests loaded case_01 into the database a live run was using | graph S16 case_126 contaminated, rerun; other graph traces clean |
 | 24 | Reader is given each scope's country and audience | it had bare IDs and could not tell which scope was "Boston" | made after the Stage 1 runs; not measured |
+| 26 | L6 counts citing the case or campaign ID as read | the driver left them out of the known set | graph citations 0.926 -> 1.0; recomputed from traces, no model calls |
 | 25 | Stage 1 run: S16 (2 per stratum) and T8 (seeded) | one run each, 2026-12-13 | see the table below |
 
 Stage 1, one run, 16 stress cases and 8 tuning cases (too few to rank; intervals are bootstrap over cases):
@@ -66,7 +67,7 @@ Stage 1, one run, 16 stress cases and 8 tuning cases (too few to rank; intervals
 |---|---|---|---|---|---|---|---|
 | A1 Freehand (sol) | 0.801 (6/8) | 0.972 [0.95-0.99] | 0.721 [0.66-0.78] | 1.000 | 1 | 0.072 | 52 |
 | A2 pipeline (luna, terra plans) | 0.747 (3/8) | 0.887 [0.74-0.98] | 0.746 [0.59-0.88] | 0.931 | 1 | 0.020 | 59 |
-| A3 graph (luna, terra plans) | 0.834 (6/8) | 0.971 [0.95-0.99] | 0.794 [0.67-0.90] | 0.960 | 0 | 0.031 | 126 |
+| A3 graph (luna, terra plans) | 0.834 (6/8) | 0.971 [0.95-0.99] | 0.794 [0.67-0.90] | 0.975 | 0 | 0.031 | 126 |
 
 L1 on the six T8 cases where the shared reader did not misread a limit (without case_04, case_35): Freehand 0.979
 (6/6), graph 0.971 (6/6), pipeline 0.856 (3/6). On case_35 the reader excluded both ads instead of one, the
