@@ -67,7 +67,8 @@ def main() -> int:
         "worked_mean": statistics.mean(good),
         "corrupted_mean": means,
         "lower_count": {
-            k: f"{sum(b < g for b, g in zip(v, good, strict=False))}/{len(v)}" for k, v in bad.items()
+            k: f"{sum(b < g for b, g in zip(v, good, strict=False))}/{len(v)}"
+            for k, v in bad.items()
         },
         "worked_marks": marks,
         "right_winner_both_orders": f"{sum(consistent)}/{len(consistent)}",
