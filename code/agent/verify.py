@@ -73,9 +73,17 @@ def funded_cents(plan: Plan) -> Pairs:
     return pairs
 
 
+def fractions(raw: dict[str, Any]) -> list[str]:
+    amounts = [a["allocation_usd"] for a in raw["allocations"]] + [raw["unallocated_budget_usd"]]
+    if all(float(a).is_integer() for a in amounts):
+        return []
+    return ["money: every amount must be in whole dollars"]
+
+
 def verify(task: Task, form: ConstraintForm, raw: dict[str, Any]) -> list[str]:
     """Every broken rule, or an empty list."""
     plan = parse_plan(to_row(task.request["case_id"], raw))
     funded = funded_cents(plan)
     results = task.evidence.results(task.request)
-    return check(task.case, plan) + unproven(task, funded, results) + stated(form, funded)
+    broken = check(task.case, plan) + unproven(task, funded, results) + stated(form, funded)
+    return fractions(raw) + broken

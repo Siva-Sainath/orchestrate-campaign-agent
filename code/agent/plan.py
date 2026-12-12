@@ -96,12 +96,19 @@ def _dump(value: Any) -> str:
     return json.dumps(value, separators=(",", ":"))
 
 
+def _dollars(value: float) -> float:
+    """135.0 is written 135, as in the samples; a fraction is left for the verifier to reject."""
+    return int(value) if float(value).is_integer() else value
+
+
 def to_row(case_id: str, raw: dict[str, Any]) -> dict[str, str]:
     """Rows are written exactly as the model decided; nothing is filled in or corrected."""
     return {
         "case_id": case_id,
-        "allocations_json": _dump(raw["allocations"]),
-        "unallocated_budget_usd": str(raw["unallocated_budget_usd"]),
+        "allocations_json": _dump(
+            [{**a, "allocation_usd": _dollars(a["allocation_usd"])} for a in raw["allocations"]]
+        ),
+        "unallocated_budget_usd": str(_dollars(raw["unallocated_budget_usd"])),
         "decision_metrics_json": _dump(raw["decision_metrics"]),
         "creative_recommendations_json": _dump(_compact(raw["creative_recommendations"])),
         "comparisons_json": _dump(_compact(raw["comparisons"])),
