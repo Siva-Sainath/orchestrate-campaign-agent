@@ -112,3 +112,15 @@ now matches the worked money.
 Cost of Freehand: model price, not speed. It ran on gpt-6.2-sol (about 48k input, 3k output tokens a case); no fast
 tier is set. No design uses a RAG or vector database: each case's own rows are small and are queried with SQL (Freehand,
 pipeline) or Cypher (graph). Retrieval of solved cases showed no reliable gain earlier.
+
+Result (commit 55cc7c8, 24 cases, gpt-6.2-sol for both designs, judges terra / sol):
+
+| Arm | L1 8 samples | L4 terra | L4 sol | $/case | s/case |
+|---|---|---|---|---|---|
+| Freehand | 0.917 (7/8) | 0.776 | 0.841 | 0.072 | 43 |
+| Freehand + loop | 0.918 (7/8) | 0.779 | 0.844 | 0.099 | 59 |
+| Graph | 0.891 (7/8) | 0.794 | 0.886 | 0.061 | 122 |
+| Graph + loop | 0.907 (7/8) | 0.819 | 0.861 | 0.086 | 170 |
+
+No difference is larger than chance. The loop is not worth its cost on this evidence. Design choice is open (user).
+Known grader fault: projected net value (case_245) is computed from historical totals. Testing spend $25.02 of $31.
