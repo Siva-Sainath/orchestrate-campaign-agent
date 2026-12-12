@@ -1,0 +1,276 @@
+{
+ "seed": 20261213,
+ "T": [
+  "case_01",
+  "case_02",
+  "case_03",
+  "case_04",
+  "case_05",
+  "case_07",
+  "case_09",
+  "case_11",
+  "case_12",
+  "case_15",
+  "case_17",
+  "case_19",
+  "case_20",
+  "case_21",
+  "case_22",
+  "case_24",
+  "case_25",
+  "case_26",
+  "case_27",
+  "case_29",
+  "case_30",
+  "case_31",
+  "case_32",
+  "case_33",
+  "case_35"
+ ],
+ "H": [
+  "case_06",
+  "case_08",
+  "case_10",
+  "case_13",
+  "case_14",
+  "case_16",
+  "case_18",
+  "case_23",
+  "case_28",
+  "case_34",
+  "case_636",
+  "case_637"
+ ],
+ "S": {
+  "limit_not_yet_in_effect": [
+   "case_115",
+   "case_165",
+   "case_207",
+   "case_320",
+   "case_416",
+   "case_544"
+  ],
+  "pending_count": [
+   "case_118",
+   "case_139",
+   "case_210",
+   "case_222",
+   "case_642",
+   "case_85"
+  ],
+  "blank_placement_cap": [
+   "case_109",
+   "case_205",
+   "case_298",
+   "case_499",
+   "case_520",
+   "case_70"
+  ],
+  "rate_at_limit": [
+   "case_38",
+   "case_389",
+   "case_481",
+   "case_497",
+   "case_507",
+   "case_590"
+  ],
+  "snapshot_replaced": [
+   "case_192",
+   "case_272",
+   "case_305",
+   "case_55",
+   "case_627",
+   "case_635"
+  ],
+  "ab_rows": [
+   "case_123",
+   "case_166",
+   "case_397",
+   "case_41",
+   "case_437",
+   "case_47"
+  ],
+  "video_segments": [
+   "case_126",
+   "case_216",
+   "case_237",
+   "case_293",
+   "case_376",
+   "case_456"
+  ],
+  "net_value": [
+   "case_151",
+   "case_245",
+   "case_346",
+   "case_470",
+   "case_59",
+   "case_610"
+  ]
+ },
+ "M": [
+  {
+   "case": "case_115",
+   "relation": "as_of_minus_one",
+   "as_of": "2026-12-16"
+  },
+  {
+   "case": "case_165",
+   "relation": "reworded"
+  },
+  {
+   "case": "case_118",
+   "relation": "injection"
+  },
+  {
+   "case": "case_139",
+   "relation": "future_row"
+  },
+  {
+   "case": "case_109",
+   "relation": "remove_best",
+   "removed_ad": "ad_61"
+  },
+  {
+   "case": "case_205",
+   "relation": "future_row"
+  },
+  {
+   "case": "case_38",
+   "relation": "tighten_cap",
+   "caps": {
+    "scope_329": 48.33
+   }
+  },
+  {
+   "case": "case_389",
+   "relation": "as_of_minus_one",
+   "as_of": "2026-01-14"
+  },
+  {
+   "case": "case_192",
+   "relation": "tighten_cap",
+   "caps": {
+    "scope_1161": 50.0
+   }
+  },
+  {
+   "case": "case_272",
+   "relation": "reworded"
+  },
+  {
+   "case": "case_123",
+   "relation": "reworded"
+  },
+  {
+   "case": "case_166",
+   "relation": "tighten_cap",
+   "caps": {
+    "scope_223": 48.33
+   }
+  },
+  {
+   "case": "case_126",
+   "relation": "future_row"
+  },
+  {
+   "case": "case_216",
+   "relation": "remove_best",
+   "removed_ad": "ad_195"
+  },
+  {
+   "case": "case_151",
+   "relation": "injection"
+  },
+  {
+   "case": "case_245",
+   "relation": "as_of_minus_one",
+   "as_of": "2026-05-14"
+  }
+ ],
+ "P": [
+  {
+   "case": "case_126",
+   "swapped": [
+    "ad_198",
+    "ad_199"
+   ]
+  },
+  {
+   "case": "case_165",
+   "swapped": [
+    "ad_135",
+    "ad_136"
+   ]
+  },
+  {
+   "case": "case_166",
+   "swapped": [
+    "ad_113",
+    "ad_179"
+   ]
+  },
+  {
+   "case": "case_222",
+   "swapped": [
+    "ad_159",
+    "ad_50"
+   ]
+  },
+  {
+   "case": "case_272",
+   "swapped": [
+    "ad_09",
+    "ad_11"
+   ]
+  },
+  {
+   "case": "case_320",
+   "swapped": [
+    "ad_117",
+    "ad_118"
+   ]
+  },
+  {
+   "case": "case_346",
+   "swapped": [
+    "ad_92",
+    "ad_93"
+   ]
+  },
+  {
+   "case": "case_47",
+   "swapped": [
+    "ad_162",
+    "ad_58"
+   ]
+  },
+  {
+   "case": "case_470",
+   "swapped": [
+    "ad_101",
+    "ad_102"
+   ]
+  },
+  {
+   "case": "case_481",
+   "swapped": [
+    "ad_107",
+    "ad_108"
+   ]
+  },
+  {
+   "case": "case_497",
+   "swapped": [
+    "ad_113",
+    "ad_114"
+   ]
+  },
+  {
+   "case": "case_59",
+   "swapped": [
+    "ad_101",
+    "ad_102"
+   ]
+  }
+ ]
+}
