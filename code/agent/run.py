@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import dataclasses
 import time
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -63,9 +64,9 @@ def parse_args(names: list[str]) -> argparse.Namespace:
     return parser.parse_args()
 
 
-def main() -> int:
+def main(wrap: Callable[[Design], Design] = lambda design: design) -> int:
     load_dotenv(Path(__file__).resolve().parents[1] / ".env")
-    available = designs()
+    available = {name: wrap(design) for name, design in designs().items()}
     args = parse_args(list(available))
     evidence = Evidence(args.dataset)
     cases = load_cases(args.requests, args.dataset)

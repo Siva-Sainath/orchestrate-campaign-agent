@@ -23,6 +23,11 @@ For rules only: `cd code && uv run python evaluation/verify_rules.py`.
 - Whether the chosen ads are the right ones. That is `main.py score`.
 - `remaining_capacity` above 0 is not converted into a dollar limit (meaning not confirmed).
 
+## The checker cannot see (keep this list current)
+- Caps, prices or block terms written only in the question or in a limit's reason text.
+- Whether a limit shown to the model is already in effect: test the evidence gate separately.
+A pass here does not cover those.
+
 ## Reading a failure
 `spec says False for Plan(...)` means the checker accepted a bad plan, or the reverse.
 Compare both with `problem_statement.md`. Fix whichever is wrong; never loosen the spec to pass.

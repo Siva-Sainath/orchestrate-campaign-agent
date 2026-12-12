@@ -12,3 +12,4 @@ Mistakes already made here. Each has a test or check named beside it; keep them 
 7. Model choices (agent, vision, judge) are settings, benchmarked before chosen.
 8. Never print, log or commit a key. `./check` scans for key-shaped strings.
 9. The user decides architecture and anything that changes the output contract. Ask with options and a recommendation.
+10. Before building any submission file, read PACKAGING.md and work through it.

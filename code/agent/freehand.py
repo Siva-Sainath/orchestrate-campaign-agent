@@ -6,6 +6,7 @@ The harness pays for its own model calls, so its reported cost is written to the
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 from pathlib import Path
 from typing import Any
@@ -22,7 +23,7 @@ from settings import model
 
 IMAGE = "freehand-eval"
 WORK = ROOT / "synthetic_data" / "freehand_runs"
-MAX_COST_PER_CASE = 0.15
+MAX_COST_PER_CASE = float(os.environ.get("FREEHAND_MAX_COST", "0.15"))
 MAX_TURNS = 30
 TIMEOUT_SECONDS = 900
 TASK = f"""{PLAN_RULES}

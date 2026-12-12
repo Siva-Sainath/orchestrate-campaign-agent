@@ -75,7 +75,7 @@ class Grader:
         OUT.mkdir(parents=True, exist_ok=True)
         self.session = Session(
             openai.OpenAI(max_retries=2, timeout=180),
-            Meter("bakeoff", "eval"),
+            Meter("bakeoff", args.experiment),
             Trace(OUT / f"{args.name}.eval.trace.jsonl"),
             "",
             "low",
@@ -159,6 +159,7 @@ def main() -> int:
     parser.add_argument("--dataset", type=Path, default=DATASET)
     parser.add_argument("--name", required=True)
     parser.add_argument("--judge", action="store_true")
+    parser.add_argument("--experiment", default="eval", help="spend ledger name")
     args = parser.parse_args()
     grader = Grader(args)
     plans = read_csv(args.run)
