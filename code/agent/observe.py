@@ -42,6 +42,23 @@ def send(row: dict[str, Any], sent: Any = None, received: Any = None) -> None:
     ).end()
 
 
+def score(subject: str, name: str, value: float) -> bool:
+    """One evaluator score for a "run:case" subject, which always maps to the same trace id."""
+    langfuse = client()
+    if langfuse is None:
+        return False
+    trace_id = Langfuse.create_trace_id(seed=subject)
+    langfuse.create_score(
+        name=name,
+        value=float(value),
+        trace_id=trace_id,
+        score_id=f"{trace_id}-{name}",
+        data_type="NUMERIC",
+        comment=subject,
+    )
+    return True
+
+
 def flush() -> None:
     langfuse = client()
     if langfuse is not None:

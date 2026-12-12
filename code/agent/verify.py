@@ -24,7 +24,7 @@ def meets(request: dict[str, str], rate: float | None) -> bool | None:
     return rate <= limit if request["secondary_operator"] == "<=" else rate >= limit
 
 
-def _unproven(task: Task, funded: Pairs, results: list[Result]) -> list[str]:
+def unproven(task: Task, funded: Pairs, results: list[Result]) -> list[str]:
     passing = {(r.ad, r.scope) for r in results if meets(task.request, r.secondary)}
     return [
         f"limit: {ad} in {scope} is not proven to pass the second limit"
@@ -78,4 +78,4 @@ def verify(task: Task, form: ConstraintForm, raw: dict[str, Any]) -> list[str]:
     plan = parse_plan(to_row(task.request["case_id"], raw))
     funded = funded_cents(plan)
     results = task.evidence.results(task.request)
-    return check(task.case, plan) + _unproven(task, funded, results) + stated(form, funded)
+    return check(task.case, plan) + unproven(task, funded, results) + stated(form, funded)

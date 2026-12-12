@@ -1,0 +1,203 @@
+"""L2: what can be checked on any case without an answer key.
+
+Four parts, averaged: no broken rule; metric rows agree with what the gated evidence computes;
+completed comparisons name real arms; every number in the text is traceable and agrees with the
+plan. A model turns the text into claims (claims); code compares them.
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass
+from typing import Any
+
+from data import parse_plan
+from evidence import Result, case_file
+from form import ConstraintForm
+from llm import Session
+from plan import TEXT, _array, _object
+from rules import check
+from settings import model
+from task import Task
+from verify import funded_cents, meets, stated, unproven
+
+TOLERANCE = 0.011
+CLAIM = _object(
+    kind={"type": "string", "enum": ["allocation", "unallocated", "number"]},
+    ad_id={"type": ["string", "null"]},
+    scope_id={"type": ["string", "null"]},
+    value={"type": "number"},
+    quote=TEXT,
+)
+CLAIMS_SCHEMA = _object(claims=_array(CLAIM))
+
+
+def claims(session: Session, row: dict[str, str]) -> list[dict[str, Any]]:
+    """The model only copies numbers out of the text. It never sees the plan's amounts."""
+    from dataclasses import replace  # noqa: PLC0415
+
+    text = {
+        "rationale": row["rationale"],
+        "comparisons": json.loads(row["comparisons_json"]),
+        "creative": json.loads(row["creative_recommendations_json"]),
+    }
+    session = replace(
+        session,
+        model=model("extractor"),
+        effort="low",
+        system="Copy every numeric statement out of the text. kind allocation: money is said to go "
+        "to an ad. unallocated: money is said to be left unspent. number: anything else. Never "
+        "compute or correct. Skip dates, IDs and timestamps.",
+    )
+    answer = session.ask("claims", json.dumps(text), CLAIMS_SCHEMA)
+    return list(answer["claims"])
+
+
+def computed_primary(task: Task, result: Result, values: dict[str, float]) -> float | None:
+    objective = task.request["objective"]
+    if not result.outcomes:
+        return None
+    if objective == "cost_per_outcome":
+        return result.spend / result.outcomes
+    if objective == "max_confirmed_outcomes":
+        return float(result.outcomes)
+    value = values.get(result.ad, float(task.request["outcome_value_usd"] or 0))
+    if not value:
+        return None
+    incentive = float(task.request["incentive_cost_usd"] or 0)
+    return result.outcomes * (value - incentive) - result.spend
+
+
+def _values(form: ConstraintForm) -> dict[str, float]:
+    return {
+        ad: limit.amount
+        for limit in form.limits
+        if limit.kind == "value_per_outcome" and limit.amount is not None
+        for ad in limit.ad_ids
+    }
+
+
+def _close(a: float | None, b: float | None) -> bool:
+    if a is None or b is None:
+        return a is b
+    return abs(a - b) <= max(TOLERANCE, 0.005 * abs(b))
+
+
+def _metric_marks(task: Task, result: Result, said: dict[str, Any]) -> float:
+    want = said["want"]
+    second = said.get("secondary") or {}
+    pending = said["primary"]["status"] in ("pending", "unavailable")
+    checks = [
+        _close(said["primary"]["value"], want) or (want is None and result.outcomes is not None),
+        pending == (result.outcomes is None),
+        _close(second.get("value"), result.secondary),
+        second.get("meets_limit") == meets(task.request, result.secondary),
+    ]
+    return float(sum(checks) / len(checks))
+
+
+def metrics_agree(task: Task, form: ConstraintForm, row: dict[str, str]) -> float:
+    said = {
+        (m["ad_variant_id"], m["scope"]["scope_id"]): m
+        for m in json.loads(row["decision_metrics_json"])
+    }
+    values = _values(form)
+    marks = [
+        _metric_marks(task, r, {**said[r.ad, r.scope], "want": computed_primary(task, r, values)})
+        if (r.ad, r.scope) in said
+        else 0.0
+        for r in task.evidence.results(task.request)
+    ]
+    return sum(marks) / len(marks) if marks else 1.0
+
+
+def comparisons_valid(task: Task, row: dict[str, str]) -> float:
+    arms: dict[str, set[str]] = {}
+    for t in case_file(task.request, task.evidence, task.root)["ab_tests"]:
+        arms.setdefault(t["comparison_id"], set()).add(t["arm_id"])
+    done = [c for c in json.loads(row["comparisons_json"]) if c["status"] == "analyzed"]
+    good = [c["comparison_id"] in arms and set(c["arms"]) <= arms[c["comparison_id"]] for c in done]
+    return sum(good) / len(good) if good else 1.0
+
+
+def _numbers_in(value: Any) -> list[float]:
+    if isinstance(value, bool) or value is None:
+        return []
+    if isinstance(value, int | float):
+        return [float(value)]
+    if isinstance(value, dict):
+        return [n for v in value.values() for n in _numbers_in(v)]
+    if isinstance(value, list | tuple):
+        return [n for v in value for n in _numbers_in(v)]
+    return []
+
+
+def traceable(task: Task, form: ConstraintForm, row: dict[str, str]) -> list[float]:
+    """Every number the gated evidence, the request or the plan itself can account for."""
+    records = case_file(task.request, task.evidence, task.root)
+    found = _numbers_in(records)
+    for name in ("budget_usd", "outcome_value_usd", "incentive_cost_usd", "secondary_limit_pct"):
+        if task.request.get(name):
+            found.append(float(task.request[name]))
+    values = _values(form)
+    for r in task.evidence.results(task.request):
+        primary = computed_primary(task, r, values)
+        if primary is not None:
+            found.append(primary)
+        if r.secondary is not None:
+            found.append(r.secondary)
+    plan = parse_plan(row)
+    found += [c / 100 for _, _, c in plan.allocations]
+    found += [sum(c for _, _, c in plan.allocations) / 100, plan.unallocated_cents / 100]
+    found += [limit.amount for limit in form.limits if limit.amount is not None]
+    return found
+
+
+def _claim_holds(claim: dict[str, Any], row: dict[str, str], known: list[float]) -> bool:
+    plan = parse_plan(row)
+    value = float(claim["value"])
+    if claim["kind"] == "unallocated":
+        return abs(plan.unallocated_cents / 100 - value) <= TOLERANCE
+    if claim["kind"] == "allocation" and claim["ad_id"]:
+        total = sum(
+            c
+            for ad, scope, c in plan.allocations
+            if ad == claim["ad_id"] and claim["scope_id"] in (None, scope)
+        )
+        return abs(total / 100 - value) <= TOLERANCE
+    return any(_close(value, n) for n in known)
+
+
+@dataclass(frozen=True)
+class Graded:
+    """One row with the case and the stated limits it is graded against."""
+
+    task: Task
+    form: ConstraintForm
+    row: dict[str, str]
+
+
+def claims_hold(graded: Graded, said: list[dict[str, Any]]) -> float:
+    if not said:
+        return 1.0
+    known = traceable(graded.task, graded.form, graded.row)
+    return float(sum(_claim_holds(c, graded.row, known) for c in said) / len(said))
+
+
+def violations(task: Task, form: ConstraintForm, row: dict[str, str]) -> list[str]:
+    plan = parse_plan(row)
+    money = funded_cents(plan)
+    results = task.evidence.results(task.request)
+    return check(task.case, plan) + unproven(task, money, results) + stated(form, money)
+
+
+def score(graded: Graded, said: list[dict[str, Any]]) -> dict[str, Any]:
+    task, form, row = graded.task, graded.form, graded.row
+    broken = violations(task, form, row)
+    parts = {
+        "rules": 0.0 if broken else 1.0,
+        "metrics": metrics_agree(task, form, row),
+        "comparisons": comparisons_valid(task, row),
+        "claims": claims_hold(graded, said),
+    }
+    return {"score": sum(parts.values()) / len(parts), "parts": parts, "violations": broken}

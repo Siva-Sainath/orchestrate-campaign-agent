@@ -38,7 +38,8 @@ class Trace:
     lock: threading.Lock = field(default_factory=threading.Lock)
 
     def write(self, row: dict[str, Any], sent: Any = None, received: Any = None) -> None:
-        send(row, sent, received)
+        if row.get("kind") != "context":
+            send(row, sent, received)
         with self.lock, self.path.open("a", encoding="utf-8") as handle:
             handle.write(json.dumps({"at": time.time(), **row}) + "\n")
 
@@ -53,6 +54,23 @@ class Session:
     case_id: str = ""
     system: str = SYSTEM
 
+    def used_tool(self, name: str, args: str, output: str) -> None:
+        row = {"case": self.case_id, "stage": "tool", "kind": "tool", "tool": name}
+        self.trace.write({**row, "args": args, "output": output}, sent=args, received=output)
+
+    def checked(self, by: str, found: list[str]) -> None:
+        """The design looked at its own draft before handing it over."""
+        row = {"case": self.case_id, "stage": "check", "kind": "check", "by": by}
+        self.trace.write({**row, "found": found, "note": "self check"})
+
+    def shown(self, stage: str, items: list[Any]) -> None:
+        """Keep the text the model was given, so the evaluator knows what it read."""
+        texts = [
+            str(i.get("content") or i.get("output") or "") for i in items if isinstance(i, dict)
+        ]
+        row = {"case": self.case_id, "stage": stage, "kind": "context"}
+        self.trace.write({**row, "text": "\n".join(texts)})
+
     def call(self, stage: str, items: list[Any], **options: Any) -> Any:
         request = {
             "model": self.model,
@@ -64,6 +82,7 @@ class Session:
             "include": ["reasoning.encrypted_content"],
             **options,
         }
+        self.shown(stage, items)
         started = time.monotonic()
         response = self.meter.create(self.client, request)
         usage = response.usage
