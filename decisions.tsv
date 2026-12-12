@@ -1,0 +1,19 @@
+ts	phase	decision	why	evidence	result
+2026-12-12T13:56:42Z	start	started the decision log	keep a trail we can show	log.txt	open
+2026-12-12T13:56:42Z	design	earlier picks of one agent and a calculator are only suggestions	no architecture has been tested yet	Orchestrate design options.md	open
+2026-12-12T13:56:42Z	process	user rule: every choice is tested, evaluated, logged and compared with arena	choose architecture from our own results	log.txt	open
+2026-12-12T14:03:28Z	eval	built the plan checker before any agent	we need a way to tell right from wrong first	./check	see log.txt
+2026-12-12T14:09:56Z	rules	net_value is per request: outcomes x value - spend	matches sample cases 12 and 27; campaigns mix objectives	dataset/sample_output.csv	verified
+2026-12-12T14:09:56Z	rules	user: add up separate runs; a newer report on the same run replaces the old one	money was spent each run; repeat reports are corrections (90 to 83)	outcome_reports.sqlite	no sample covers repeated runs
+2026-12-12T14:48:02Z	setup	Python with uv; clean-code skill installed; lint, format, types and tests in ./check	user asked for a ready test setup	./check	see log.txt
+2026-12-12T14:48:02Z	storage	keep SQLite, drop JuiceFS	SQLite 0.26 ms per case; JuiceFS slower than local disk	/Users/siva/orchestrate-bench/RESULTS.md	measured, user to confirm
+2026-12-12T14:58:29Z	models	model provider is OpenAI; specific models not chosen	user has an OpenAI key and it lists models	code/.env (not committed)	open
+2026-12-12T15:00:14Z	budget	testing 25 dollars, 6 per experiment; full run 65	user asked to set aside testing credits; amounts are a proposal	code/budget.py	enforced in code, amounts open
+2026-12-12T15:06:53Z	budget	user: testing capped at 10 dollars (3 per experiment proposed)	user says more is not needed	code/budget.py	enforced
+2026-12-12T15:06:53Z	synthetic	test by changing one fact in real data; reword questions with a cheap model	verdict known without a model; rewording kept all facts	synthetic_data/, code/evaluation/perturb.py	tested, user to choose
+2026-12-12T15:06:53Z	rules	same-day limits: the stricter one wins	data changes showed file order decided the winner	code/evaluation/rules.py	fixed, user to confirm
+2026-12-12T15:14:58Z	eval	score out of 100 plus exhaustive allocator check and verify skill	user wants a trusted benchmark before architectures	code/evaluation/bench.py, verify_solver.py	verified; creative and rationale unscored
+2026-12-12T15:14:58Z	baseline	plain-code baseline scores 97.3 tuning, 98.1 hidden	gives architectures a bar to beat	code/evaluation/leaderboard.tsv, holdout_peeks.log	measured
+2026-12-12T16:00:25Z	round1	code does money math; model reads and advises	freehand 95.9 vs 98.4 on same strong model and 90.6 on cheap	code/evaluation/scoreboard.tsv	recommended, user to approve
+2026-12-12T16:00:25Z	round1	graph, single and pipeline not separable on dev; graph is cheapest and steadiest	3 repeats each	code/evaluation/scoreboard.tsv	user to choose design
+2026-12-12T16:02:33Z	fix	one-block choices priced from recorded ad limits and ranked on projected count	case_477: 2 of 3 designs funded the wrong block	code/tests/test_agent.py	fixed and tested
