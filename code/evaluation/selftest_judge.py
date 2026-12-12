@@ -31,11 +31,10 @@ def main() -> int:
     worked = read_csv(DATASET / "sample_output.csv")
     requests = read_csv(DATASET / "sample_marketing_requests.csv")
     hidden = held_out(worked)
-    usable = [
-        c
-        for c, row in worked.items()
-        if c not in hidden and '"status":"analyzed"' in row["comparisons_json"]
-    ][: int(sys.argv[1]) if len(sys.argv) > 1 else CASES]
+    tuned = [c for c, r in worked.items() if c not in hidden and r["allocations_json"] != "[]"]
+    with_test = [c for c in tuned if '"status":"analyzed"' in worked[c]["comparisons_json"]]
+    count = int(sys.argv[1]) if len(sys.argv) > 1 else CASES
+    usable = (with_test + [c for c in tuned if c not in with_test])[:count]
     session = Session(
         openai.OpenAI(max_retries=2, timeout=180),
         Meter("bakeoff", "judge-selftest"),
@@ -47,11 +46,16 @@ def main() -> int:
     good: list[float] = []
     bad: dict[str, list[float]] = {name: [] for name in KINDS}
     consistent = []
+    marks: dict[str, object] = {}
     for case_id in usable:
         records = case_file(requests[case_id], evidence)
         row = worked[case_id]
-        good.append(l4_judge.judge(session, records, row)["score"])
+        first_marks = l4_judge.judge(session, records, row)
+        good.append(first_marks["score"])
+        marks[case_id] = first_marks["marks"]
         for name, corrupt in KINDS.items():
+            if name == "wrong_arm" and case_id not in with_test:
+                continue
             bad[name].append(l4_judge.judge(session, records, corrupt(row))["score"])
         broken = KINDS["contradicting_rationale"](row)
         first = l4_judge.prefer(session, records, (row, broken))
@@ -63,15 +67,16 @@ def main() -> int:
         "worked_mean": statistics.mean(good),
         "corrupted_mean": means,
         "lower_count": {
-            k: f"{sum(b < g for b, g in zip(v, good, strict=True))}/{len(good)}"
-            for k, v in bad.items()
+            k: f"{sum(b < g for b, g in zip(v, good, strict=False))}/{len(v)}" for k, v in bad.items()
         },
+        "worked_marks": marks,
         "right_winner_both_orders": f"{sum(consistent)}/{len(consistent)}",
     }
     (OUT / "judge_selftest.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
     print(json.dumps(report, indent=1))
     flush()
-    ok = all(v < statistics.mean(good) for v in means.values())
+    paired = {k: statistics.mean(good[: len(v)]) for k, v in bad.items()}
+    ok = all(means[k] < paired[k] for k in means)
     return 0 if ok and all(consistent) else 1
 
 

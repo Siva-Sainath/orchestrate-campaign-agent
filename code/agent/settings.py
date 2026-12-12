@@ -12,7 +12,7 @@ DEFAULTS = {
     "critic": "gpt-6-luna",
     "freehand": "gpt-6.2-sol",
     "extractor": "gpt-6-luna",
-    "judge": "gpt-6.2-sol",
+    "judge": "gpt-6.1-terra",
 }
 
 
