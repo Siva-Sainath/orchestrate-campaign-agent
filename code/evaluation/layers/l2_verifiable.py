@@ -89,8 +89,11 @@ def _metric_marks(task: Task, result: Result, said: dict[str, Any]) -> float:
     want = said["want"]
     second = said.get("secondary") or {}
     pending = said["primary"]["status"] in ("pending", "unavailable")
+    # A projection at a booking price cannot be recomputed from past totals, so it is not marked.
     checks = [
-        _close(said["primary"]["value"], want) or (want is None and result.outcomes is not None),
+        said.get("projected", False)
+        or _close(said["primary"]["value"], want)
+        or (want is None and result.outcomes is not None),
         pending == (result.outcomes is None),
         _close(second.get("value"), result.secondary),
         second.get("meets_limit") == meets(task.request, result.secondary),
@@ -104,8 +107,18 @@ def metrics_agree(task: Task, form: ConstraintForm, row: dict[str, str]) -> floa
         for m in json.loads(row["decision_metrics_json"])
     }
     values = _values(form)
+    net = task.request["objective"] == "net_value"
+    blocks = [x for x in form.limits if x.kind == "block_price"] if net else []
     marks = [
-        _metric_marks(task, r, {**said[r.ad, r.scope], "want": computed_primary(task, r, values)})
+        _metric_marks(
+            task,
+            r,
+            {
+                **said[r.ad, r.scope],
+                "want": computed_primary(task, r, values),
+                "projected": any(x.covers(r.ad, r.scope) for x in blocks),
+            },
+        )
         if (r.ad, r.scope) in said
         else 0.0
         for r in task.evidence.results(task.request)
