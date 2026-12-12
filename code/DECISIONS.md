@@ -90,3 +90,25 @@ all needed records and checked its draft. M, P and L5 are not measured yet.
 | D-16 | Judge on gpt-6.1-terra, not sol | sol as the plan estimated | testing budget | 2026-12-13 |
 | D-17 | Neo4j 5 community in Docker on 127.0.0.1, password in a mode-600 file outside git | networkx | plan | 2026-12-13 |
 | D-18 | Stage 1 on S16 + T8 instead of S48 | full S48 (about $7.8, over budget and over the $3 experiment cap for Freehand) | cost measured in the smoke run | 2026-12-13 |
+
+## 4. 2026-12-13: evaluator in the loop (under test, not adopted)
+
+User decisions: test a recursive-improvement loop between agent and evaluator; give Freehand a fair chance to match
+the graph before choosing; more testing money approved (cap raised $16 to $31); no repo restructure until the
+benchmark is done and reviewed.
+
+Loop design (evaluation/rsi.py): the design writes a plan; the verifier and then answer-key-free checks (metric rows
+against gated records, test arms exist, every number in the text traceable) name what failed without giving the right
+figure; the design revises, at most 2 rounds. It never sees the worked answers or the grading judge.
+Caveat: those checks are layer L2, so L2 is inflated for looped arms. Compare loops on L1 and an independent judge.
+
+Bias found in the first comparison: Freehand and pipeline ran the slice on older code than the graph; the judge was
+the same model as the graph's planner; Freehand used a stronger model than the other two. Re-run: one commit, same
+24 cases, gpt-6.2-sol for both designs, two judges (terra and sol).
+
+Limit-reader bug: limit notes reached the reader without their ad and placement, so it guessed. Fixed; sample case 35
+now matches the worked money.
+
+Cost of Freehand: model price, not speed. It ran on gpt-6.2-sol (about 48k input, 3k output tokens a case); no fast
+tier is set. No design uses a RAG or vector database: each case's own rows are small and are queried with SQL (Freehand,
+pipeline) or Cypher (graph). Retrieval of solved cases showed no reliable gain earlier.
