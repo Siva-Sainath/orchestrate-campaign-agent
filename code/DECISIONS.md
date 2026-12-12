@@ -3,31 +3,30 @@
 How the solution works, every change in order with what it did to the numbers, and the decisions behind it.
 Mistakes and evaluator gaps: see the vault note "Orchestrate mistakes and evaluator gaps".
 
-## 1. The flow today (before the redesign)
+## 1. The flow today
 
 ```
-marketing_requests.csv (500 rows)
-   │  one row = one client question with as_of date, budget, objective, secondary limit
-   ▼
-agent/run.py            reads requests, runs one case per worker, writes output.csv + trace.jsonl
-   ▼
-agent/evidence.py       loads the 8 SQLite tables; case_file() returns only this case's rows up to as_of
-   ▼
-design (one of):        single.py   one model with tools look_up / preview / submit
-                        pipeline.py read_rules → advise, two model calls
-                        graph.py    in-memory graph of the case, one model call
-                        agentic.py  model queries an in-memory SQLite of the case, check_plan, submit
-   ▼
-agent/baseline.py       rules-only planner: ranks, applies caps, fills budget   ← to be removed (decision D-15)
-   ▼
-core/rules.py check()   budget, eligibility, caps, evidence dates; any break → fallback to baseline
-   ▼
-output.csv row + trace
+requests CSV ─► agent/run.py ─► agent/evidence.py case_file()   one as_of gate for every read
+                     │
+                     ▼
+              agent/form.py          two model readings of the stated limits, stricter value kept
+                     │
+                     ▼
+              one design:            A1 freehand.py   one agent, bash tool, Docker, case files only
+                                     A2 pipeline.py   analyst (SQL) ─► vision ─► planner ─► critic
+                                     A3 graph.py      state graph over one case in Neo4j
+                     │
+                     ▼
+              agent/verify.py        rules, proof of the second limit, stated limits
+                     │  breaks: one repair turn; still broken: "Not decided", $0, reasons in rationale
+                     ▼
+              output.csv row + trace ─► evaluation/evaluate.py ─► layers L0..L6 ─► Langfuse
 ```
 
-Evaluator today: `evaluation/bench.py` scores a run against the 37 worked answers (money 50, metrics 25,
-evidence 10, comparisons 10, unallocated 5; any rule break = 0). Rationale, creative advice and proposed
-tests get no score. `evaluation/audit.py` checks all 500 for rule breaks only.
+Evaluator layers (evaluation/layers): L0 contract, L1 worked samples, L2 verifiable on any case, L3
+relations (M and P sets), L4 model judge, L5 creative backtest, L6 planning trajectory. Test sets
+(evaluation/sets.py, seed 20261213, lists in evaluation/sets_manifest.json): T 25, H 12, S 48, M 16, P 12.
+The older scoring in evaluation/bench.py is used only by L1.
 
 ## 2. Every change, in order, with its measured result
 
@@ -49,6 +48,30 @@ Scores: mean over the 25 tuning samples unless stated. "Hard" = 12 hand-checked 
 | 12 | A/B backtest (`backtest.py`) | predict higher-CTR arm in 84 randomized tests, creatives only | 40/84, chance ≈ 42. First run said 13/84: a test bug, fixed |
 | 13 | Stricter checks | more lint families, strict types on all files, coverage ≥ 55%, Langfuse key scan | `./check` exit 0; 54 tests; coverage 57% |
 | 14 | Rule audit on all 500 | `evaluation/audit.py` on the rules-only run | 0 breaks the checker can see, 17 funded nothing; checker blind to question caps and note values |
+| 15 | One as_of gate for every read | limits need effective_on <= as_of; the newest published report governs, pending values are null | before: 68 not-yet-effective limit rows reached the model across the 500; 1 case showed an older number under a newer pending report |
+| 16 | Rules planner and money guard removed | form.py reads stated limits twice, verify.py only checks, one repair, then "Not decided" | tests/test_no_fallback.py; ruff bans `re` in agent and core |
+| 17 | Test sets from data fields, seed 20261213 | T 25, H 12, S 48 (8 strata x 6), M 16, P 12 | lists in evaluation/sets_manifest.json; M and P not yet run with any design |
+| 18 | Evaluator layers L0-L6 | self-tests on worked and corrupted answers | L4 judge: corrupted scored lower 13/14, order stable 6/6, but worked answers only 0.60 |
+| 19 | Said how a pending report looks | settles_on is filled only when there is no value (4509 vs 62 rows, no exceptions) | pipeline smoke metric rows 0.0 -> 1.0 on 3 cases |
+| 20 | Freehand reads vision notes, not pictures | the harness has no view_image; told to use it, the agent edited its own session transcript | same creative input as A2 and A3 |
+| 21 | Grader: worded scope names ignored, differences between placements traceable | claims check in L2 | smoke claims that were correct had been marked unheld |
+| 22 | An exclusion that names no ad or scope is dropped | it meant "all", so no plan could pass | T8 case_15 decided afterwards; case_04 and case_15 rerun for pipeline and Freehand |
+| 23 | Graph database locked across processes | the tests loaded case_01 into the database a live run was using | graph S16 case_126 contaminated, rerun; other graph traces clean |
+| 24 | Reader is given each scope's country and audience | it had bare IDs and could not tell which scope was "Boston" | made after the Stage 1 runs; not measured |
+| 25 | Stage 1 run: S16 (2 per stratum) and T8 (seeded) | one run each, 2026-12-13 | see the table below |
+
+Stage 1, one run, 16 stress cases and 8 tuning cases (too few to rank; intervals are bootstrap over cases):
+
+| Architecture | L1 T8 (passed) | L2 S16 | L4 S16 (judge) | L6 S16 | Not decided of 24 | $/case S16 | s/case S16 |
+|---|---|---|---|---|---|---|---|
+| A1 Freehand (sol) | 0.801 (6/8) | 0.972 [0.95-0.99] | 0.721 [0.66-0.78] | 1.000 | 1 | 0.072 | 52 |
+| A2 pipeline (luna, terra plans) | 0.747 (3/8) | 0.887 [0.74-0.98] | 0.746 [0.59-0.88] | 0.931 | 1 | 0.020 | 59 |
+| A3 graph (luna, terra plans) | 0.834 (6/8) | 0.971 [0.95-0.99] | 0.794 [0.67-0.90] | 0.960 | 0 | 0.031 | 126 |
+
+L1 on the six T8 cases where the shared reader did not misread a limit (without case_04, case_35): Freehand 0.979
+(6/6), graph 0.971 (6/6), pipeline 0.856 (3/6). On case_35 the reader excluded both ads instead of one, the
+verifier rejected the right plan, and all three funded nothing. Planning (L6) barely separates: every design read
+all needed records and checked its draft. M, P and L5 are not measured yet.
 
 ## 3. Decisions
 
@@ -63,3 +86,6 @@ Scores: mean over the 25 tuning samples unless stated. "Hard" = 12 hand-checked 
 | D-7 | Vision model is a setting, benchmark before choosing | hard-code luna | your instruction | 2026-12-12 |
 | D-8 | Clean-code rules enforced by `./check` | advice only | your instruction | 2026-12-12 |
 | D-15 | **Ban the rules-only planner and all regex/keyword parsing.** Model plans; code only verifies | keep as fallback | your instruction; it hid failures and made designs non-agentic | 2026-12-12 |
+| D-16 | Judge on gpt-6.1-terra, not sol | sol as the plan estimated | testing budget | 2026-12-13 |
+| D-17 | Neo4j 5 community in Docker on 127.0.0.1, password in a mode-600 file outside git | networkx | plan | 2026-12-13 |
+| D-18 | Stage 1 on S16 + T8 instead of S48 | full S48 (about $7.8, over budget and over the $3 experiment cap for Freehand) | cost measured in the smoke run | 2026-12-13 |
