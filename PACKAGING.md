@@ -47,3 +47,15 @@ compare 500 rows and header. User reviews the file listing. The user uploads.
 https://docs.astral.sh/uv/concepts/projects/export/
 https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html
 https://www.cyber.gov.au/publication/2026-minimum-elements-for-a-software-bill-of-materials-sbom
+
+## Trial run, 2026-12-13 01:40 IST
+Deadline on the public landing page: challenge ends 13 Dec 2026 12:30 UTC (6:00 PM IST), AI interview closes 13:30 UTC.
+Confirm in the logged-in challenge page. File rules and scoring are login-gated.
+- TESTED, FAILS: a zip of tracked code/ (98 files, 588K) does not run when unpacked elsewhere: code/core/data.py takes
+  ROOT as two folders above itself, so it cannot find the dataset. Fix before packaging.
+- MISSING: README.md. evaluation/evaluation.md and evaluation/usage_report.md exist but are EMPTY.
+- MISSING: one command that writes all 500 rows to output.csv, documented.
+- TESTED, CLEAN: no real key or password in session traces, log.txt, run traces or git history; no key-shaped string,
+  email or home path in the trial zip.
+- Session traces do contain the user's email address: redact in the staged copies.
+- Langfuse's ai-gateway listened on all network interfaces (port 3031); stopped. Start it again only bound to 127.0.0.1.
