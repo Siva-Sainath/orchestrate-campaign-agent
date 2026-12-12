@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import threading
 from dataclasses import replace
 from pathlib import Path
@@ -83,7 +84,10 @@ def notes(session: Session, records: dict[str, Any], store: Path = STORE) -> dic
             cache = json.loads(path.read_text()) if path.exists() else {}
             cache[ad["ad_id"]] = seen
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(json.dumps(cache, indent=1), encoding="utf-8")
+            # Other runs read this file too, so it is replaced whole.
+            part = path.with_suffix(f".{os.getpid()}.part")
+            part.write_text(json.dumps(cache, indent=1), encoding="utf-8")
+            part.replace(path)
         found[ad["ad_id"]] = seen
     session.used_tool("look_at_creative", json.dumps(sorted(found)), json.dumps(found))
     return found
