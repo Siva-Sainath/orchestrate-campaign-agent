@@ -124,3 +124,22 @@ Result (commit 55cc7c8, 24 cases, gpt-6.2-sol for both designs, judges terra / s
 
 No difference is larger than chance. The loop is not worth its cost on this evidence. Design choice is open (user).
 Known grader fault: projected net value (case_245) is computed from historical totals. Testing spend $25.02 of $31.
+
+## 5. 2026-12-13: hardening before the design is locked
+
+Decisions (user): raise the testing cap a little (read as $31 to $40); research the loop further; fix the crash and
+trust problems before deciding.
+
+| Fix | Proof |
+|---|---|
+| A failed case no longer loses the run; rows are saved, `--resume` retries the rest | tests/test_run.py |
+| The loop keeps the best verified plan and stops when a revision is not strictly better | tests/test_loop_keeps.py |
+| Money written as whole dollars; a fraction is sent back | tests/test_money.py |
+| Langfuse: one trace per case with its scores; Freehand spend included (was about 1% of the true cost) | tests/test_observe.py; 3-case run matched spans and cost exactly |
+| Grader no longer marks a booking-price projection wrong | tests/test_grader_projection.py |
+
+Research read (abstract or summary level): self-critique is unreliable without a sound external checker, and simple
+re-prompting with one keeps most of the gain (arXiv 2402.08115); OptiMUS-0.3 has the model write the formulation and a
+solver compute it (arXiv 2407.19633).
+
+Not done: solver, the "Not decided" row written by code after a failed repair (M7), untested traps, packaging.
