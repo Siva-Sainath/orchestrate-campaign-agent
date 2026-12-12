@@ -23,12 +23,19 @@ class Result:
     projected: bool = False
 
 
-def _visible(row: Row, as_of: str) -> bool:
-    return bool(row["reported_on"] <= as_of and (row.get("settles_on") or "") <= as_of)
+VALUES = ("count", "numerator")
+
+
+def gated(row: Row, as_of: str) -> Row:
+    """A report that has not settled by the cutoff carries no value: it is pending."""
+    if (row.get("settles_on") or "") > as_of:
+        return {**row, **dict.fromkeys(VALUES, None)} if any(k in row for k in VALUES) else row
+    return row
 
 
 def _latest(rows: list[Row], as_of: str) -> Row | None:
-    seen = [r for r in rows if _visible(r, as_of)]
+    """The newest report published by the cutoff replaces older ones, even if still pending."""
+    seen = [gated(r, as_of) for r in rows if r["reported_on"] <= as_of]
     return max(seen, key=lambda r: (str(r["reported_on"]), str(r["report_id"])), default=None)
 
 
@@ -120,7 +127,9 @@ def case_file(request: dict[str, str], evidence: Evidence, root: Path = DATASET)
             t for t in evidence.tests if t["delivery_id"] in delivered and t["reported_on"] <= as_of
         ],
         "ad_limits": [
-            x for x in evidence.limits if x["scope_id"] in scope_ids and x["reported_on"] <= as_of
+            x
+            for x in evidence.limits
+            if x["scope_id"] in scope_ids and max(x["reported_on"], x["effective_on"]) <= as_of
         ],
         "video_segments": [
             x
@@ -131,7 +140,12 @@ def case_file(request: dict[str, str], evidence: Evidence, root: Path = DATASET)
 
 
 def _published(rows: dict[str, list[Row]], delivered: set[str], as_of: str) -> list[Row]:
-    return [r for d in sorted(delivered) for r in rows.get(d, []) if r["reported_on"] <= as_of]
+    return [
+        gated(r, as_of)
+        for d in sorted(delivered)
+        for r in rows.get(d, [])
+        if r["reported_on"] <= as_of
+    ]
 
 
 def _brief(folder: Path, campaign_id: str) -> str:

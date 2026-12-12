@@ -1,17 +1,11 @@
-import json
 from pathlib import Path
-from types import SimpleNamespace
-from typing import Any
 
-import graph
 import pytest
-from baseline import plan
 from data import DATASET, load_cases, read_csv
-from directives import Directives
 from evidence import Evidence, case_file
-from llm import Session, Trace
-from run import guarded
+from form import ConstraintForm, FormLimit, check_quotes, merge
 from task import Task
+from verify import verify
 
 AGENT = Path(__file__).resolve().parents[1] / "agent"
 REQUESTS = DATASET / "sample_marketing_requests.csv"
@@ -19,8 +13,7 @@ REQUESTS = DATASET / "sample_marketing_requests.csv"
 
 def first_task() -> Task:
     cases = load_cases(REQUESTS)
-    request = read_csv(REQUESTS)["case_01"]
-    return Task(cases["case_01"], request, Evidence())
+    return Task(cases["case_01"], read_csv(REQUESTS)["case_01"], Evidence())
 
 
 @pytest.mark.parametrize("path", sorted(AGENT.glob("*.py")), ids=lambda p: p.name)
@@ -30,34 +23,72 @@ def test_the_agent_never_reads_the_answer_key(path: Path) -> None:
     assert "evaluation" not in text
 
 
-def test_money_values_the_client_never_wrote_are_ignored() -> None:
-    raw = {"value_per_outcome": [{"ad_id": "ad_1", "usd": 22}, {"ad_id": "ad_2", "usd": 999}]}
-    assert Directives.parse(raw, "Each unit is worth $22.").value_per_outcome == {"ad_1": 22.0}
-
-
 def test_records_after_the_cutoff_never_reach_the_model() -> None:
     task = first_task()
     records = case_file(task.request, task.evidence)
     for section in ("outcome_reports", "secondary_reports", "ab_tests", "ad_limits"):
         assert all(r["reported_on"] <= task.request["as_of"] for r in records[section])
-    assert graph.build(records).number_of_nodes() > len(records["ads"])
 
 
-def test_a_failing_design_falls_back_to_the_plain_plan(tmp_path: Path) -> None:
-    def broken(_: Task, __: Session) -> dict[str, str]:
-        raise ValueError("bad model output")
+def limit(kind: str, amount: float | None, **over: object) -> FormLimit:
+    values: dict[str, object] = {
+        "kind": kind,
+        "amount": amount,
+        "ad_ids": [],
+        "scope_ids": [],
+        "source": "question",
+        "quote": "a shared cap of $100",
+    }
+    return FormLimit.model_validate({**values, **over})
 
-    trace = Trace(tmp_path / "trace.jsonl")
-    session = Session(SimpleNamespace(), None, trace, "gpt-6-luna", "low", "case_01")  # type: ignore[arg-type]
-    row: dict[str, Any] = guarded(first_task(), broken, session)
-    assert row["case_id"] == "case_01"
-    assert json.loads(trace.path.read_text())["stage"] == "fallback"
+
+def test_two_readings_keep_the_stricter_value_and_log_it() -> None:
+    first = ConstraintForm(limits=[limit("shared_cap", 100), limit("block_price", 50)])
+    second = ConstraintForm(limits=[limit("shared_cap", 90), limit("block_price", 60)])
+    merged = merge([first, second])
+    assert {x.kind: x.amount for x in merged.limits} == {"shared_cap": 90, "block_price": 60}
+    assert len(merged.notes) == 2
 
 
-def test_one_block_is_chosen_by_what_it_would_buy_not_past_totals() -> None:
-    requests = DATASET / "marketing_requests.csv"
-    request = read_csv(requests)["case_477"]
-    task = Task(load_cases(requests)["case_477"], request, Evidence())
-    row = plan(task, Directives(max_bookings=1))
-    funded = json.loads(row["allocations_json"])
-    assert [(a["ad_variant_id"], a["allocation_usd"]) for a in funded] == [("ad_12", 116)]
+def test_a_limit_found_once_is_kept() -> None:
+    merged = merge([ConstraintForm(limits=[limit("shared_cap", 100)]), ConstraintForm(limits=[])])
+    assert len(merged.limits) == 1
+    assert merged.notes
+
+
+def test_a_limit_whose_quote_is_not_in_the_text_is_dropped_and_logged() -> None:
+    texts = {"question": "Keep a shared cap of $100 overall.", "brief": "", "limit_note": ""}
+    real = limit("shared_cap", 100, quote="a shared  cap of $100")
+    made_up = limit("shared_cap", 10, quote="never spend over $10")
+    ghost = limit("placement_cap", 5, quote="shared cap", ad_ids=["ad_999999"])
+    form, notes = check_quotes(ConstraintForm(limits=[real, made_up, ghost]), texts, {"ad_1"})
+    assert [x.amount for x in form.limits] == [100]
+    assert len(notes) == 2
+
+
+def funded_plan(task: Task, usd: float) -> dict[str, object]:
+    best = next(r for r in task.evidence.results(task.request) if r.secondary is not None)
+    return {
+        "allocations": [
+            {"ad_variant_id": best.ad, "scope": {"scope_id": best.scope}, "allocation_usd": usd}
+        ],
+        "unallocated_budget_usd": float(task.request["budget_usd"]) - usd,
+        "decision_metrics": [],
+        "comparisons": [],
+        "creative_recommendations": [],
+        "evidence": [],
+        "rationale": "x",
+    }
+
+
+def test_verify_holds_a_plan_to_a_stated_shared_cap_and_block_price() -> None:
+    task = first_task()
+    plan = funded_plan(task, 40)
+    clean = verify(task, ConstraintForm(limits=[]), plan)
+    assert not [v for v in clean if v.startswith("stated")]
+    shared = ConstraintForm(limits=[limit("shared_cap", 30)])
+    assert any("shared cap" in v for v in verify(task, shared, plan))
+    block = ConstraintForm(limits=[limit("block_price", 55)])
+    assert any("block" in v for v in verify(task, block, plan))
+    count = ConstraintForm(limits=[limit("max_placements", 0)])
+    assert any("placements" in v for v in verify(task, count, plan))

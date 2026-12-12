@@ -30,6 +30,9 @@ def send(row: dict[str, Any], sent: Any = None, received: Any = None) -> None:
     if failed:
         langfuse.start_observation(as_type="guardrail", **fields).end()
         return
+    if "model" not in row:
+        langfuse.start_observation(as_type="span", **fields).end()
+        return
     langfuse.start_observation(
         as_type="generation",
         model=row["model"],

@@ -29,17 +29,21 @@ target-version = "py313"
 [tool.ruff.lint]
 select = [
     "E", "F", "W", "I", "N", "UP", "B", "SIM", "C90", "PL", "PT", "PTH", "RUF", "ERA",
-    "FBT", "ARG", "C4", "DTZ", "S", "BLE", "PIE",
+    "FBT", "ARG", "C4", "DTZ", "S", "BLE", "PIE", "TID",
 ]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"re".msg = "Never parse questions, briefs or notes with patterns; the model reads, code verifies."
+"regex".msg = "Never parse questions, briefs or notes with patterns; the model reads, code verifies."
 
 [tool.ruff.lint.pylint]
 max-args = 3
 
 [tool.ruff.lint.per-file-ignores]
-"tests/*" = ["PLR2004", "S101", "ARG002"]
+"tests/*" = ["PLR2004", "S101", "ARG002", "TID251"]
+"evaluation/*" = ["TID251"]
 # The verifiers compile deliberately broken copies of the code to prove they catch them.
 "evaluation/verify_rules.py" = ["PLR2004", "S102", "FBT003"]
-"evaluation/verify_solver.py" = ["S102", "FBT003"]
 
 [tool.mypy]
 strict = true

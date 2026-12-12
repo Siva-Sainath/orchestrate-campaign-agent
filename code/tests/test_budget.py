@@ -4,7 +4,7 @@ from typing import Any
 
 import pytest
 
-from budget import BudgetExceededError, Meter
+from budget import CAPS, BudgetExceededError, Meter
 
 
 class FakeClient:
@@ -43,7 +43,7 @@ def test_refuses_before_calling_when_over_the_experiment_cap(tmp_path: Path) -> 
 
 
 def test_experiments_share_the_bucket_cap(tmp_path: Path) -> None:
-    for name in "abcd":
+    for name in "abcde":
         meter(tmp_path, name)._write(3.0, {})
     with pytest.raises(BudgetExceededError):
         meter(tmp_path, "e").create(FakeClient(), request(200_000))
@@ -62,3 +62,7 @@ def test_a_failed_call_keeps_its_reservation(tmp_path: Path) -> None:
 def test_unpriced_model_is_refused(tmp_path: Path) -> None:
     with pytest.raises(KeyError):
         meter(tmp_path).create(FakeClient(), {**request(10), "model": "unknown"})
+
+
+def test_the_bakeoff_bucket_is_sixteen_dollars_and_each_experiment_three() -> None:
+    assert (CAPS["bakeoff"].bucket, CAPS["bakeoff"].experiment) == (16.0, 3.0)
