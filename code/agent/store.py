@@ -5,8 +5,11 @@ The password lives in a mode-600 env file outside the repository (NEO4J_ENV_FILE
 
 from __future__ import annotations
 
+import fcntl
 import json
 import os
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
@@ -18,6 +21,7 @@ MAX_ROWS = 60
 TIMEOUT_SECONDS = 10
 ENV_FILE = Path.home() / "orchestrate-neo4j" / ".env"
 URI = "bolt://127.0.0.1:7687"
+LOCK_FILE = ENV_FILE.with_name("lock")
 NODES = {
     "Ad": ("ads", "ad_id"),
     "Placement": ("scopes", "scope_id"),
@@ -58,6 +62,15 @@ def password() -> str:
 
 def _flat(row: dict[str, Any]) -> dict[str, Any]:
     return {k: v for k, v in row.items() if v is not None}
+
+
+@contextmanager
+def exclusive() -> Iterator[None]:
+    """The database holds one case, so whoever loads it holds this lock across processes."""
+    LOCK_FILE.parent.mkdir(parents=True, exist_ok=True)
+    with LOCK_FILE.open("w") as handle:
+        fcntl.flock(handle, fcntl.LOCK_EX)
+        yield
 
 
 class Store:

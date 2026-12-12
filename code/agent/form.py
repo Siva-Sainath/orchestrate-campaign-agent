@@ -134,7 +134,11 @@ def fill(session: Session, records: dict[str, Any]) -> ConstraintForm:
     ads = sorted(a["ad_id"] for a in records["ads"])
     scopes = sorted(s["scope_id"] for s in records["scopes"])
     known = {*ads, *scopes}
-    listed = {"ad_ids": ads, "scope_ids": scopes}
+    # A rule names places in words, so the reader needs each scope's country, audience and so on.
+    places = [
+        {k: v for k, v in s.items() if v is not None and k != "case_id"} for s in records["scopes"]
+    ]
+    listed = {"ad_ids": ads, "scopes": places}
     readings = []
     for turn, wording in enumerate(WORDINGS):
         prompt = (

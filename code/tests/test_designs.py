@@ -1,3 +1,4 @@
+import fcntl
 import json
 import sqlite3
 from contextlib import closing
@@ -8,6 +9,7 @@ from typing import Any
 import casefolder
 import creative
 import pytest
+import store as store_module
 from data import DATASET, load_cases, read_csv
 from evidence import Evidence, case_file
 from form import ConstraintForm
@@ -138,16 +140,19 @@ def neo4j() -> Store:
 
 def test_the_graph_holds_one_case_and_refuses_writes() -> None:
     store = neo4j()
-    mine = task()
-    records = case_file(mine.request, mine.evidence)
-    store.load(records)
-    found = json.loads(store.query("MATCH (d:Delivery)-[:SHOWED]->(:Ad) RETURN count(d) AS n"))
-    assert found == [{"n": len(records["deliveries"])}]
-    assert "rejected" in store.query("CREATE (x:Leak) RETURN x")
-    other = case_file(read_csv(REQUESTS)["case_02"], mine.evidence)
-    store.load(other)
-    assert json.loads(store.query("MATCH (c:Case) RETURN c.case_id AS id")) == [{"id": "case_02"}]
-    store.close()
+    with store_module.exclusive():
+        mine = task()
+        records = case_file(mine.request, mine.evidence)
+        store.load(records)
+        found = json.loads(store.query("MATCH (d:Delivery)-[:SHOWED]->(:Ad) RETURN count(d) AS n"))
+        assert found == [{"n": len(records["deliveries"])}]
+        assert "rejected" in store.query("CREATE (x:Leak) RETURN x")
+        other = case_file(read_csv(REQUESTS)["case_02"], mine.evidence)
+        store.load(other)
+        assert json.loads(store.query("MATCH (c:Case) RETURN c.case_id AS id")) == [
+            {"id": "case_02"}
+        ]
+        store.close()
 
 
 def test_the_graph_design_writes_each_state_to_the_graph_and_revises_once(
@@ -168,3 +173,24 @@ def test_the_graph_design_writes_each_state_to_the_graph_and_revises_once(
     outputs = [e["output"] for e in events(tmp_path) if e.get("kind") == "tool"]
     assert "wrong total" in outputs[-1]
     store.close()
+
+
+def test_the_graph_design_holds_the_database_against_other_processes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(store_module, "LOCK_FILE", tmp_path / "lock")
+    refused: list[bool] = []
+
+    def probe(_state: Any) -> str:
+        with (tmp_path / "lock").open("w") as handle:
+            try:
+                fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                refused.append(False)
+            except BlockingIOError:
+                refused.append(True)
+        return "end"
+
+    graph = Graph()
+    monkeypatch.setattr(graph, "nodes", lambda: {"load": probe})
+    graph(Job(task(), session(tmp_path, None), ConstraintForm(limits=[])))
+    assert refused == [True]

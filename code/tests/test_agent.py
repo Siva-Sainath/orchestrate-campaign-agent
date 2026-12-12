@@ -1,9 +1,11 @@
 from pathlib import Path
+from unittest import mock
 
 import pytest
 from data import DATASET, load_cases, read_csv
 from evidence import Evidence, case_file
-from form import ConstraintForm, FormLimit, check_quotes, merge
+from form import ConstraintForm, FormLimit, check_quotes, fill, merge
+from llm import Session
 from task import Task
 from verify import verify
 
@@ -100,3 +102,18 @@ def test_an_exclusion_that_names_nothing_does_not_exclude_everything() -> None:
     form, notes = check_quotes(ConstraintForm(limits=[vague]), texts, set())
     assert form.limits == []
     assert "names no" in notes[0]
+
+
+def test_the_reader_is_told_where_each_scope_is_so_it_can_name_it() -> None:
+    asked: list[str] = []
+
+    def ask(_stage: str, prompt: str, _schema: object) -> dict[str, object]:
+        asked.append(prompt)
+        return {"limits": []}
+
+    session = Session(None, None, None, "m", "low", "case_04")  # type: ignore[arg-type]
+    request = read_csv(REQUESTS)["case_04"]
+    with mock.patch.object(Session, "ask", side_effect=ask, autospec=False):
+        fill(session, case_file(request, Evidence()))
+    assert len(asked) == 2
+    assert all("Boston" in p.split("Texts:")[0] for p in asked)

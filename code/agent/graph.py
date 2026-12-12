@@ -21,7 +21,7 @@ from loop import Kit, tool, until_submitted
 from plan import PLAN_SCHEMA, TEXT, _array, _object
 from prompts import PLAN_RULES
 from settings import model
-from store import SCHEMA_HINT, Store
+from store import SCHEMA_HINT, Store, exclusive
 
 END = "end"
 CRITIQUE = _object(issues=_array(TEXT))
@@ -65,7 +65,7 @@ class Graph:
     def __call__(self, job: Job) -> dict[str, Any]:
         records = case_file(job.task.request, job.task.evidence, job.task.root)
         state = State(job, records, replace(job.session, system=PLAN_RULES))
-        with self.lock:
+        with self.lock, exclusive():
             nodes, name = self.nodes(), "load"
             while name != END:
                 after = nodes[name](state)
