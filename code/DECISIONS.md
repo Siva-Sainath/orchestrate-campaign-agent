@@ -152,3 +152,10 @@ worked answer. Held-out samples not looked at. Caveats: it depends on the same m
 request gates such as a minimum outcome count are not modelled.
 
 Public fork created at the user request: github.com/Siva-Sainath/orchestrate-campaign-agent.
+
+## 7. 2026-12-13 02:55 IST: design locked
+
+| ID | Decision | Evidence | Who |
+|---|---|---|---|
+| D-19 | Freehand is the design. Graph and pipeline leave the shipped code at the refactor (kept in git history) | Fair rerun: level on accuracy (0.917 vs 0.891), judges within chance, 3x faster, no rule repairs | user |
+| D-20 | Loop design waits for the user prompt; no loop changes until then | user instruction | user |
