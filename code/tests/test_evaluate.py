@@ -28,7 +28,9 @@ def test_a_run_of_worked_answers_is_graded_on_every_layer(
     ]
     run.with_suffix(".trace.jsonl").write_text("\n".join(json.dumps(e) for e in events) + "\n")
     requests = DATASET / "sample_marketing_requests.csv"
-    args = argparse.Namespace(run=run, requests=requests, dataset=DATASET, name="t", judge=False)
+    args = argparse.Namespace(
+        run=run, requests=requests, dataset=DATASET, name="t", judge=False, experiment="eval"
+    )
     grader = evaluate.Grader(args)
     found: dict[str, Any] = {"case_01": grader.grade("case_01", read_csv(run)["case_01"])}
     grader.publish(found)
