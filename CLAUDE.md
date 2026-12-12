@@ -1,8 +1,9 @@
 # Working rules for this repo (in addition to AGENTS.md)
 
 Mistakes already made here. Each has a test or check named beside it; keep them passing.
-1. No rules-only planner and no silent fallback. The model plans; code only verifies. After one repair a failing case
-   becomes a visible "not decided" row ($0, reasons in the rationale). Test: tests/test_no_fallback.py
+1. No rules-only planner, no fallback and no code-written row. The agent writes every plan; code checks it and the
+   solver computes every dollar. A case the agent cannot fix is reported and the CSV is not written.
+   Test: tests/test_no_fallback.py
 2. No regex or keyword parsing of questions, briefs or notes in code/agent or code/core. Check: ruff banned import of `re` there.
 3. One as_of gate for every read: limits only once in effect, reports only once published and settled, pending is null.
    Test: tests/test_gate.py (includes a planted future row that must change nothing)

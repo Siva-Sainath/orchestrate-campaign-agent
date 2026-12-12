@@ -13,6 +13,8 @@ DEFAULTS = {
     "freehand": "gpt-6.2-sol",
     "extractor": "gpt-6-luna",
     "judge": "gpt-6.1-terra",
+    "agent": "gpt-6.2-sol",
+    "recommender": "gpt-6-luna",
 }
 
 

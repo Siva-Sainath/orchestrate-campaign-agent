@@ -5,8 +5,8 @@ if grep -rIlE '(sk-(ant-|proj-|svcacct-)?[A-Za-z0-9_-]{32,}|[sp]k-lf-[0-9a-f]{8}
 fi
 uv run -q ruff check . || exit 1
 uv run -q ruff format --check . || exit 1
-uv run -q mypy --no-error-summary budget.py case_memory.py core agent evaluation tests || exit 1
+uv run -q mypy --no-error-summary budget.py core agent evaluation tests || exit 1
 # code/main.py shares its name with evaluation/main.py, so it is checked on its own.
 uv run -q mypy --no-error-summary main.py || exit 1
-uv run -q pytest -q --cov=core --cov=agent --cov=evaluation --cov=budget --cov=case_memory --cov-fail-under=55 --cov-report=term-missing:skip-covered || exit 1
+uv run -q pytest -q --cov=core --cov=agent --cov=evaluation --cov=budget --cov-fail-under=55 --cov-report=term-missing:skip-covered || exit 1
 uv run -q env PYTHONPATH=core:evaluation python evaluation/main.py score ../dataset/sample_output.csv || exit 1

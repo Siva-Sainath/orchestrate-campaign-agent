@@ -17,7 +17,6 @@ COLUMNS = (
     "evidence_refs_json",
     "rationale",
 )
-NOT_DECIDED = "Not decided"
 
 
 def _object(**properties: Any) -> dict[str, Any]:
@@ -117,26 +116,23 @@ def to_row(case_id: str, raw: dict[str, Any]) -> dict[str, str]:
     }
 
 
-def not_decided(case_id: str, budget_usd: float, violations: list[str]) -> dict[str, str]:
-    """The visible result of a design that could not produce a legal plan: nothing is spent."""
-    reasons = "; ".join(violations)
-    empty = {
-        "allocations": [],
-        "unallocated_budget_usd": budget_usd,
-        "decision_metrics": [],
-        "comparisons": [],
-        "creative_recommendations": [],
-        "evidence": [],
-        "rationale": f"{NOT_DECIDED}: no plan passed verification after one repair. {reasons}",
-    }
-    return to_row(case_id, empty)
+FORMULA_START = ("=", "+", "-", "@")
+
+
+def safe_text(text: str) -> str:
+    """A spreadsheet must never read model text as a formula."""
+    return "'" + text if text.startswith(FORMULA_START) else text
 
 
 def write(plans: dict[str, dict[str, str]], output: Path) -> None:
+    for row in plans.values():
+        for name in COLUMNS:
+            if name.endswith("_json") and not isinstance(json.loads(row[name]), list):
+                raise ValueError(f"{row['case_id']}: {name} is not a JSON array")
     with output.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=COLUMNS, lineterminator="\n")
         writer.writeheader()
-        writer.writerows(plans.values())
+        writer.writerows({**r, "rationale": safe_text(r["rationale"])} for r in plans.values())
 
 
 def shape_problems(value: Any, schema: dict[str, Any] = PLAN_SCHEMA, at: str = "plan") -> list[str]:

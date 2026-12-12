@@ -1,12 +1,14 @@
 """A run must survive a failing case: finished rows are kept and nothing partial is submitted."""
 
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
 import run
 from data import DATASET, read_csv
 from form import ConstraintForm
+from plan import to_row
 
 REQUESTS = DATASET / "sample_marketing_requests.csv"
 
@@ -33,8 +35,12 @@ def go(monkeypatch: pytest.MonkeyPatch, out: Path, broken: str, *extra: str) -> 
     monkeypatch.delenv("LANGFUSE_PUBLIC_KEY", raising=False)
     monkeypatch.setattr(run, "load_dotenv", lambda *_: None)
     monkeypatch.setattr(run, "fill", fill)
-    monkeypatch.setattr(run, "designs", lambda: {"freehand": design})
-    argv = ["main.py", "--design", "freehand", "--requests", str(REQUESTS), "--out", str(out)]
+    monkeypatch.setattr(
+        run,
+        "solve_case",
+        lambda task, _s, _f: to_row(task.request["case_id"], design(SimpleNamespace(task=task))),
+    )
+    argv = ["main.py", "--bucket", "bakeoff", "--requests", str(REQUESTS), "--out", str(out)]
     argv += ["--case", "case_01", "--case", "case_02", *extra]
     monkeypatch.setattr("sys.argv", argv)
     return run.main()

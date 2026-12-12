@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 
-from plan import NOT_DECIDED
+NOT_DECIDED = "Not decided"  # rows from runs before the agent wrote every plan
 
 Money = dict[tuple[str, str], float]
 

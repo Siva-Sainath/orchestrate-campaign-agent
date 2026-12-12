@@ -47,16 +47,31 @@ def _gain(task: Task, form: ConstraintForm, result: Result) -> float:
     return (outcomes * (value - incentive) - money) / money
 
 
-def _option(task: Task, form: ConstraintForm, result: Result) -> Option | None:
-    """None unless the placement is proven to pass, delivered outcomes and is open."""
-    if meets(task.request, result.secondary) is not True or not result.outcomes:
-        return None
+def why_not(task: Task, form: ConstraintForm, result: Result) -> str | None:  # noqa: PLR0911
+    """Why a placement cannot be funded, or None when it can: one reason per rule."""
+    passes = meets(task.request, result.secondary)
+    if passes is None:
+        return "second metric pending or missing: not proven to pass"
+    if passes is False:
+        return "second metric fails the limit"
+    if not result.outcomes:
+        return "no confirmed outcomes" if result.outcomes == 0 else "outcomes pending"
     if any(x.kind == "exclude" and x.covers(result.ad, result.scope) for x in form.limits):
-        return None
+        return "ruled out by the request"
     scope = task.case.scopes[result.scope]
     limit = current_limit(scope.limits.get(result.ad, ()), task.case.as_of)
     if limit and limit.remaining_capacity == 0:
+        return "no remaining capacity"
+    if task.request["objective"] == "net_value" and _gain(task, form, result) <= 0:
+        return "negative net value"
+    return None
+
+
+def _option(task: Task, form: ConstraintForm, result: Result) -> Option | None:
+    if why_not(task, form, result):
         return None
+    scope = task.case.scopes[result.scope]
+    limit = current_limit(scope.limits.get(result.ad, ()), task.case.as_of)
     caps = _amounts(form, "placement_cap", result) + ([limit.max_cents / 100] if limit else [])
     cap = floor(min(caps)) if caps else None
     key = (result.ad, result.scope)
@@ -79,11 +94,19 @@ def _groups(task: Task, form: ConstraintForm, keys: list[Key]) -> list[Group]:
     return groups
 
 
-def allot(task: Task, form: ConstraintForm) -> dict[Key, int]:
-    results = sorted(
+def ranked(task: Task) -> list[Result]:
+    """Cheapest cost per confirmed outcome first, then more outcomes, then the lower IDs."""
+    return sorted(
         (r for r in task.evidence.results(task.request) if r.spend),
         key=lambda r: (-(r.outcomes or 0) / r.spend, -(r.outcomes or 0), r.ad, r.scope),
     )
-    options = [o for o in (_option(task, form, r) for r in results) if o]
-    budget = task.case.budget_cents // 100
-    return solve(options, _groups(task, form, [o.key for o in options]), budget)
+
+
+def options_and_groups(task: Task, form: ConstraintForm) -> tuple[list[Option], list[Group]]:
+    options = [o for o in (_option(task, form, r) for r in ranked(task)) if o]
+    return options, _groups(task, form, [o.key for o in options])
+
+
+def allot(task: Task, form: ConstraintForm) -> dict[Key, int]:
+    options, groups = options_and_groups(task, form)
+    return solve(options, groups, task.case.budget_cents // 100)
