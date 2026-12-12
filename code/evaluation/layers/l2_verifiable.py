@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
+from itertools import permutations
 from typing import Any
 
 from data import parse_plan
@@ -47,7 +48,8 @@ def claims(session: Session, row: dict[str, str]) -> list[dict[str, Any]]:
         effort="low",
         system="Copy every numeric statement out of the text. kind allocation: money is said to go "
         "to an ad. unallocated: money is said to be left unspent. number: anything else. Never "
-        "compute or correct. Skip dates, IDs and timestamps.",
+        "compute or correct. Skip dates, IDs, times within a video (such as 3.8s) and numbers that "
+        "are part of a product name. scope_id only when the text gives a scope_ ID.",
     )
     answer = session.ask("claims", json.dumps(text), CLAIMS_SCHEMA)
     return list(answer["claims"])
@@ -132,6 +134,25 @@ def _numbers_in(value: Any) -> list[float]:
     return []
 
 
+def _between(task: Task, values: dict[str, float]) -> list[float]:
+    """Differences and percentage changes between any two placements' computed figures."""
+    results = task.evidence.results(task.request)
+    columns = (
+        [r.outcomes for r in results],
+        [r.spend for r in results],
+        [computed_primary(task, r, values) for r in results],
+        [r.secondary for r in results],
+    )
+    found = []
+    for column in columns:
+        known = [v for v in column if v is not None]
+        for a, b in permutations(known, 2):
+            found.append(a - b)
+            if b:
+                found += [100 * (a - b) / b, 100 * abs(a - b) / b]
+    return found
+
+
 def traceable(task: Task, form: ConstraintForm, row: dict[str, str]) -> list[float]:
     """Every number the gated evidence, the request or the plan itself can account for."""
     records = case_file(task.request, task.evidence, task.root)
@@ -146,6 +167,7 @@ def traceable(task: Task, form: ConstraintForm, row: dict[str, str]) -> list[flo
             found.append(primary)
         if r.secondary is not None:
             found.append(r.secondary)
+    found += _between(task, values)
     plan = parse_plan(row)
     found += [c / 100 for _, _, c in plan.allocations]
     found += [sum(c for _, _, c in plan.allocations) / 100, plan.unallocated_cents / 100]
@@ -159,10 +181,12 @@ def _claim_holds(claim: dict[str, Any], row: dict[str, str], known: list[float])
     if claim["kind"] == "unallocated":
         return abs(plan.unallocated_cents / 100 - value) <= TOLERANCE
     if claim["kind"] == "allocation" and claim["ad_id"]:
+        # The extractor sees only words, so a place it names that is no scope ID is ignored.
+        named = claim["scope_id"] if str(claim["scope_id"]).startswith("scope_") else None
         total = sum(
             c
             for ad, scope, c in plan.allocations
-            if ad == claim["ad_id"] and claim["scope_id"] in (None, scope)
+            if ad == claim["ad_id"] and named in (None, scope)
         )
         return abs(total / 100 - value) <= TOLERANCE
     return any(_close(value, n) for n in known)

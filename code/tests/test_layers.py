@@ -195,3 +195,33 @@ def test_l6_reading_the_saved_plan_back_counts_as_a_check() -> None:
     facts = l6_trajectory.Facts(set(), set(), set())
     assert l6_trajectory.score([wrote], facts)["parts"]["checked"] == 0
     assert l6_trajectory.score([wrote, read], facts)["parts"]["checked"] == 1
+
+
+def test_l2_an_allocation_claim_naming_the_place_in_words_still_holds() -> None:
+    row = WORKED["case_01"]
+    claim = funded_claim(row)
+    total = sum(
+        a["allocation_usd"]
+        for a in json.loads(row["allocations_json"])
+        if a["ad_variant_id"] == claim["ad_id"]
+    )
+    worded = {**claim, "scope_id": "Boston feed", "value": total}
+    assert l2("case_01", row, [worded]) == l2("case_01", row, [claim])
+
+
+def test_l2_a_difference_between_two_placements_is_traceable() -> None:
+    row = WORKED["case_01"]
+    results = EVIDENCE.results(REQUESTS["case_01"])
+    counts = sorted({r.outcomes for r in results if r.outcomes})
+    gap = counts[-1] - counts[0]
+    cheaper = 100 * (
+        1
+        - (min(r.spend / r.outcomes for r in results if r.outcomes))
+        / max(r.spend / r.outcomes for r in results if r.outcomes)
+    )
+    said = [
+        {"kind": "number", "ad_id": None, "scope_id": None, "value": v, "quote": "x"}
+        for v in (gap, round(cheaper, 2))
+    ]
+    graded = l2_verifiable.Graded(task("case_01"), NO_FORM, row)
+    assert l2_verifiable.claims_hold(graded, said) == 1.0
