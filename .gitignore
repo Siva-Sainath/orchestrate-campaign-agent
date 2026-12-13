@@ -18,3 +18,4 @@ submission-stage/
 /code/evaluation/evaluation.md
 /code/evaluation/usage_report.md
 /code/traces/
+*.zip.old
