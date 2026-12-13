@@ -76,7 +76,7 @@ class Grader:
         OUT.mkdir(parents=True, exist_ok=True)
         self.session = Session(
             openai.OpenAI(max_retries=2, timeout=180),
-            Meter(args.bucket, args.experiment),
+            Meter(getattr(args, "bucket", "bakeoff"), args.experiment),
             Trace(OUT / f"{args.name}.eval.trace.jsonl"),
             "",
             "low",
