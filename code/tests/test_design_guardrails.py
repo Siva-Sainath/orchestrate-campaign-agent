@@ -78,8 +78,10 @@ def test_secrets_come_only_from_the_environment() -> None:
         for line in path.read_text().splitlines():
             if "environ" in line and "_KEY" in line:
                 assert path.stem in allowed, f"{path}: {line}"
-    ignored = (CODE.parent / ".gitignore").read_text().splitlines()
-    assert ".env" in ignored
+    # The repository's .gitignore is not in the zip; the image ignore file is.
+    for name in (CODE.parent / ".gitignore", CODE / ".dockerignore"):
+        if name.exists():
+            assert ".env" in name.read_text().splitlines(), name
 
 
 def test_functions_stay_small() -> None:
