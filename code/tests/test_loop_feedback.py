@@ -63,6 +63,11 @@ def test_a_video_ad_whose_recommendation_cites_no_segment_gets_a_finding_with_th
         for f in rulecheck.citations(box, submission(creative_recommendations=[cited]))
         if f.check_id == "segment_data"
     ]
+    worded = {**rec, "reference": "0-3s, see video-segment_1: retention 40%"}
+    assert not [
+        f for f in rulecheck.citations(box, submission(creative_recommendations=[worded]))
+        if f.check_id == "segment_data"
+    ]  # fmt: skip
     stamped = {**rec, "reference": "00:01-00:02"}
     assert not [
         f

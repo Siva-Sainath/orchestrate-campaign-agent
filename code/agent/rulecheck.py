@@ -370,7 +370,7 @@ def citations(box: Toolbox, plan: Submission) -> list[Finding]:
                 )
             )
             continue
-        if ref in segments:
+        if ref in segments or any(sid in ref for sid in segments):
             continue
         mine = [s for s in box.records["video_segments"] if _ad_of(box, s) == row]
         seconds = _timestamps(ref)
