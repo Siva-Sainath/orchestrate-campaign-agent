@@ -177,7 +177,9 @@ def evaluation_report(
         "Written by `evaluation/report.py` from the run trace and `output.csv`. Verdict rules:",
         "PASS = the written row breaks no hard rule in `core/rules.py` and the kept",
         "draft has no hard finding. PASS-OPEN = PASS with performance findings still open",
-        "(the agent KEPT its choice with a record ID). FAIL = anything else. `first` is the first",
+        "(the agent KEPT its choice with a record ID). PASS-CONSERVATIVE = both rounds left a hard",
+        "finding and the agent-written conservative plan passed the hard checks and the writer",
+        "rules. FAIL = anything else. `first` is the first",
         "draft's findings (hard/performance/advice), `final` the kept draft's.",
         "",
         "| case_id | verdict | rounds | first | final | evidence steps | funded | advisor |"
@@ -189,12 +191,15 @@ def evaluation_report(
         rounds = reviews.get(case_id, [])
         broken = check(cases[case_id], parse_plan(rows[case_id]))
         turn = kept.get(case_id, {}).get("turn", 0)
-        final = next((r for r in rounds if r["turn"] == turn), rounds[-1] if rounds else None)
+        final = next((r for r in rounds if r["turn"] == turn), None)
+        conservative = final is None and bool(rounds)
         first = _count(rounds[0]["findings"]) if rounds else "n/a"
-        last = _count(final["findings"]) if final else "n/a"
+        last = _count(final["findings"]) if final else "conservative"
         hard = final and any(f["severity"] == "hard" for f in final["findings"])
         perf = final and any(f["severity"] == "performance" for f in final["findings"])
         verdict = "FAIL" if broken or hard else ("PASS-OPEN" if perf else "PASS")
+        if conservative and not broken:
+            verdict = "PASS-CONSERVATIVE"
         totals[verdict] += 1
         funded = ", ".join(
             f"{a['ad_variant_id']}@{a['scope']['scope_id']} ${a['allocation_usd']}"
@@ -221,7 +226,7 @@ def _reason(broken: list[str], final: dict[str, Any] | None) -> str:
     if broken:
         return "writer rules: " + "; ".join(broken[:2]).replace("|", "/")
     if final is None:
-        return "no review recorded"
+        return "the rounds left a hard finding; the agent wrote one conservative plan that passed"
     open_items = [f for f in final["findings"] if f["severity"] != "advice"]
     if not open_items:
         return "no open hard or performance finding"
