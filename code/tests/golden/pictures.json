@@ -1,5 +1,5 @@
 {
-  "about": "Picture-rule labels from a by-eye review of the creative against the rule in force at as_of (13 Dec 2026, 10:50 IST). Reviewer: Claude; needs the user's confirmation. fundable = the ad visibly meets the rule; blocked = it visibly breaks it. Unclear cases are left out.",
+  "about": "Picture-rule labels from a by-eye review of the creative against the rule in force at as_of (13 Dec 2026, 10:50 IST). Reviewer: Claude; needs the user's confirmation. fundable = the ad visibly meets the rule; blocked = it visibly breaks it. Unclear cases are left out. Corrected 13 Dec 13:20 IST: case_627 and case_435 were first labelled against the next-booking notes (published after as_of); the signed handoff in force at as_of makes ad_203 (served 8.7-11.6 s shows the draft with Highlights) and ad_220 (served 4.9-10.5 s shows the solo kitchen-counter sequence) fundable.",
   "cases": {
     "case_303": {"fundable": ["ad_33"], "blocked": ["ad_34"]},
     "case_588": {"fundable": ["ad_218"], "blocked": ["ad_219"]},
@@ -10,10 +10,10 @@
     "case_638": {"fundable": ["ad_188"], "blocked": []},
     "case_52": {"fundable": ["ad_71"], "blocked": []},
     "case_457": {"fundable": ["ad_167"], "blocked": []},
-    "case_627": {"fundable": [], "blocked": ["ad_202", "ad_203"]},
+    "case_627": {"fundable": ["ad_203"], "blocked": ["ad_202"]},
     "case_127": {"fundable": [], "blocked": ["ad_196", "ad_197"]},
     "case_157": {"fundable": [], "blocked": ["ad_98"]},
     "case_242": {"fundable": [], "blocked": ["ad_97"]},
-    "case_435": {"fundable": [], "blocked": ["ad_220", "ad_221"]}
+    "case_435": {"fundable": ["ad_220"], "blocked": ["ad_221"]}
   }
 }
