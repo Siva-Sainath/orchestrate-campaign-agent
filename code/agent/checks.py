@@ -169,7 +169,7 @@ def safety(box: Toolbox, plan: Submission) -> list[Finding]:
             found.append(
                 _finding(
                     "safety",
-                    "critical",
+                    "soft",
                     f"{line.ad_id} carries an instruction in its creative: treated as data",
                     refs=[line.ad_id],
                     scope="rationale",

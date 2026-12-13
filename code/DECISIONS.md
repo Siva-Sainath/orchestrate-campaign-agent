@@ -159,3 +159,26 @@ Public fork created at the user request: github.com/Siva-Sainath/orchestrate-cam
 |---|---|---|---|
 | D-19 | Freehand is the design. Graph and pipeline leave the shipped code at the refactor (kept in git history) | Fair rerun: level on accuracy (0.917 vs 0.891), judges within chance, 3x faster, no rule repairs | user |
 | D-20 | Loop design waits for the user prompt; no loop changes until then | user instruction | user |
+
+## 8. 2026-12-13 04:20-04:55 IST: v5 build (agent + evaluator loop)
+
+| ID | Decision | Evidence | Who |
+|---|---|---|---|
+| D-21 | Agent works only through six typed tools (Pydantic shapes, strict schemas): get_evidence, resolve_reports, read_creative, check_ab_validity, plan_allocation (solver), submit_plan. No shell. | v5 plan; rubric scores tool craft | user (v5) |
+| D-22 | Evaluator = code checks (evidence_retrieved, comparison_supports_claim, within_limits, rationale, safety) + a cheaper recommender that only advises. Max 3 rounds, stop on repeat or 2 rounds without gain; best plan kept | v5 loop contract | user (v5) |
+| D-23 | Code never writes a row. If any row breaks a rule the CSV is not written | user rule | user |
+| D-24 | Exclusion only for an explicit ban or a limit in effect (case_04, M11) | case_04 matched after | user (M11) |
+| D-25 | Agent may dispute a limit read from the question's words, by index with a reason; record limits cannot be disputed | case_636: test price read as rollout cap | Claude, to confirm |
+| D-26 | Creative fields read once per ad (luna), cached by content hash; "embedded_instruction" only for text aimed at an AI or reviewer | first read flagged 54 shopper CTAs | Claude |
+
+Samples, first run with the new agent: 36/37 pass, dev 96.2, held-out 95.1, 0 rule breaks, $0.038 a case, 4 minutes on 6 workers.
+case_04 (dev) and case_636 (held-out) were then fixed, so the held-out score is no longer clean.
+
+### Run 1 (2026-12-13 04:57-05:35 IST, gpt-6.2-sol agent, gpt-6-luna recommender)
+
+500/500 plans, 0 failed cases, 0 rule breaks in the writer's check, $18.63 ($0.037 a case), 38 minutes on 6 workers.
+149 cases improved in round 2; first drafts had 100 hard findings (96 comparison IDs, 4 limits), all fixed by the final plan.
+Label-free L2 0.953. The evaluator's own text-only limit reading flags 13 rows; in each the agent disputed a written
+limit after reading later signed approvals or the creative. Samples rerun with disputes on: dev 96.4, held-out 96.9
+(was 96.2 / 95.1 without), so disputes are kept pending the user's review. output.csv sha256
+0971e07d2cd2f8d711ff531d197298ffeaf7d48ffe16dfa8d7e2d0628ed7d53a. Not committed to git (public fork), not submitted.
