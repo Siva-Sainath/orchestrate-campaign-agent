@@ -575,7 +575,8 @@ def asks(box: Toolbox, plan: Submission) -> list[Finding]:
         "claim_check": bool(recs),
         "display_requirement": any(r.reference for r in recs),
         "peer_idea": any(r.ad_variant_id is None for r in recs),
-        "pooled_ab_result": any(c.status == "analyzed" for c in plan.comparisons),
+        "pooled_ab_result": not box.records["ab_tests"]
+        or any(c.status == "analyzed" for c in plan.comparisons),
         "forecast": bool(plan.comparisons),
     }
     return [
