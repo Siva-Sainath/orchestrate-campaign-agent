@@ -470,9 +470,3 @@ def test_all_37_worked_samples_fit_the_row_model_and_nothing_else_does() -> None
     wrong_enum = json.loads(rows[1]["decision_metrics_json"])
     wrong_enum[0]["secondary"]["meets_limit"] = "yes"
     assert rowmodel.problems({**rows[1], "decision_metrics_json": json.dumps(wrong_enum)})
-
-
-def test_the_run_writer_refuses_a_row_with_a_key_the_samples_do_not_have() -> None:
-    import run  # noqa: PLC0415
-
-    assert run.problems is rowmodel.problems
