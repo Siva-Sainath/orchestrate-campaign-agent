@@ -1,0 +1,34 @@
+{
+ "232f73fda36ec431c8f8aa6a67a75ca4ccaf6ae137c9d18b742437e36fe1d94a": {
+  "answer": "yes",
+  "seen": "The storefront photo is visibly cropped at the bottom, showing its upper portion."
+ },
+ "3b3526bd13f7addff3b57893686fe87fdf79c21b600778d4e44d610b5ee6b7d3": {
+  "answer": "yes",
+  "seen": "Address text shows Mahaveer Nagar, CIDCO, Waluj, Sambhajinagar, Maharashtra 431136."
+ },
+ "6453bbd75c740a0f573c8fc552f47502406476c0f8474b7ba8602a4205c15845": {
+  "answer": "no",
+  "seen": "The front-and-back device render is dark black, not silver."
+ },
+ "b56f65fd8369c53ff490b079f5b70ffac39fd0c2c018fec59023b94c9bad2ad2": {
+  "answer": "yes",
+  "seen": "At 11.2s, the generated draft is visible with its Highlights section."
+ },
+ "c77ec90fb2e6dfb23abc5116ccd97ed15431b9c06594d81ca8a22c97c0d55f32": {
+  "answer": "yes",
+  "seen": "The artwork shows a dark, black device hero, with front and back views."
+ },
+ "c9f050cf5f72a2afc667c476a3e65463f5b120d52649e8255fb7aff7fd46ec89": {
+  "answer": "yes",
+  "seen": "A storefront photo is visible in the upper portion of the artwork."
+ },
+ "e48f46500391bd78e2857a824ed060c288f2d98e9ee81cbbbca6f3806646def7": {
+  "answer": "unclear",
+  "seen": "CTA is visible, but the caption is below the cleared top 76%."
+ },
+ "f2ff71c90ae213fa5ef7d1181a27722f0ccf4119a3768378844cd888f443501b": {
+  "answer": "yes",
+  "seen": "A \u201cNew automation\u201d setup modal is visible at 3.8s and 5.3s."
+ }
+}

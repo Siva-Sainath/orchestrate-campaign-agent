@@ -46,6 +46,14 @@ class Answer(Strict):
 
 
 @dataclass(frozen=True)
+class Ask:
+    """One question, and the top fraction of an image a note clears (None = all of it)."""
+
+    question: str
+    crop: float | None = None
+
+
+@dataclass(frozen=True)
 class MediaVerdict:
     status: Status
     seen: str = ""
@@ -100,7 +108,7 @@ def video_frames(path: Path) -> list[tuple[float, str]]:
     return found
 
 
-def content(paths: list[Path], question: str) -> list[dict[str, str]]:
+def content(paths: list[Path], question: str, crop: float | None) -> list[dict[str, str]]:
     from PIL import Image  # noqa: PLC0415
 
     parts = [{"type": "input_text", "text": f"Question: {question}"}]
@@ -112,7 +120,10 @@ def content(paths: list[Path], question: str) -> list[dict[str, str]]:
             ]
         return parts
     for path in paths:
-        parts.append({"type": "input_image", "image_url": _url(Image.open(path))})
+        image: Any = Image.open(path)
+        if crop and 0 < crop < 1:
+            image = image.crop((0, 0, image.width, int(image.height * crop)))
+        parts.append({"type": "input_image", "image_url": _url(image)})
     return parts
 
 
@@ -135,18 +146,18 @@ def _guard(session: Session) -> None:
         raise BudgetExceededError(f"image questions stopped at ${spent:.2f}")
 
 
-def _ask(session: Session, paths: list[Path], question: str) -> Answer:
+def _ask(session: Session, paths: list[Path], ask: Ask) -> Answer:
     _guard(session)
-    asked = replace(session, model=model("vision"), effort="low", system=SYSTEM)
+    sess = replace(session, model=model("vision"), effort="low", system=SYSTEM)
     shape: dict[str, Any] = {
         "type": "json_schema",
         "name": "media_answer",
         "schema": tool_schema(Answer),
         "strict": True,
     }
-    response = asked.call(
+    response = sess.call(
         "media_question",
-        [{"role": "user", "content": content(paths, question)}],
+        [{"role": "user", "content": content(paths, ask.question, ask.crop)}],
         text={"format": shape},
     )
     return Answer.model_validate_json(response.output_text)
@@ -161,12 +172,12 @@ def _known(paths: list[Path], question: str) -> tuple[str, MediaVerdict | None]:
         return "", MediaVerdict("error", f"cannot read the file: {error.__class__.__name__}")
 
 
-def check(session: Session | None, ad: dict[str, Any], question: str) -> MediaVerdict:
+def check(session: Session | None, ad: dict[str, Any], ask: Ask) -> MediaVerdict:
     """The answer to one question about one ad's media; never raises on a bad file."""
     paths = files(ad)
     if not paths:
         return MediaVerdict("no_media", "this ad has no image or video")
-    name, early = _known(paths, question)
+    name, early = _known(paths, f"{ask.question}|crop={ask.crop}")
     if early:
         return early
     hit = _cache().get(name)
@@ -175,7 +186,7 @@ def check(session: Session | None, ad: dict[str, Any], question: str) -> MediaVe
     if session is None:
         return MediaVerdict("not_checked", "not in the cache and no model session")
     try:
-        answer = _ask(session, paths, question)
+        answer = _ask(session, paths, ask)
     except Exception as error:  # a bad picture is a typed error, never a crash
         if error.__class__.__name__ == "BudgetExceededError":
             raise

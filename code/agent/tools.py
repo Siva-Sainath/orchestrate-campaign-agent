@@ -70,8 +70,8 @@ class Toolbox:
     allocations: dict[str, Allocation] = field(default_factory=dict)
     forms: dict[str, ConstraintForm] = field(default_factory=dict)
     submitted: Submission | None = None
-    media: Callable[[dict[str, Any], str], mediacheck.MediaVerdict] = field(
-        default=lambda ad, question: mediacheck.check(None, ad, question)
+    media: Callable[[dict[str, Any], mediacheck.Ask], mediacheck.MediaVerdict] = field(
+        default=lambda ad, ask: mediacheck.check(None, ad, ask)
     )
 
     def __post_init__(self) -> None:

@@ -16,7 +16,7 @@ import creative_fields
 import flags
 from allot import allot, why_not
 from evidence import Result
-from mediacheck import files, video_seconds
+from mediacheck import Ask, files, video_seconds
 from models import Finding, Submission
 from verify import meets
 
@@ -124,7 +124,8 @@ def show_rules(box: Toolbox, plan: Submission, form: ConstraintForm) -> list[Fin
         for limit in form.limits:
             if limit.kind not in ("must_show", "must_not_show") or not limit.covers(ad, scope):
                 continue
-            verdict = box.media(ads[ad], question_for(limit, notes.get((ad, scope), "")))
+            ask = Ask(question_for(limit, notes.get((ad, scope), "")), limit.cleared_top_fraction)
+            verdict = box.media(ads[ad], ask)
             row = f"{ad}@{scope}"
             broke = (verdict.status == "yes") == (
                 limit.kind == "must_not_show"

@@ -77,6 +77,8 @@ SYSTEM = (
     "applies to that ad in that scope only, and the bracket is not part of the quote. A rule about "
     "what the picture or video shows or must not show is must_show or must_not_show (never "
     "exclude), with subject set to a short noun phrase and, for other kinds, subject empty. "
+    "If the note says only the top part of the picture is cleared (for example the top 76% of "
+    "its height), set cleared_top_fraction (0.76) on each such limit, else null. "
     "Also list asks: every thing the request asks the plan to do, from the allowed asks. If the "
     "question gives prices for a test (media per arm, one-time fees, days to deliver or to report, "
     "a date by which the result is needed), return one terms entry with a quote from the "
@@ -90,6 +92,7 @@ LIMIT = _object(
     source={"type": "string", "enum": ["question", "brief", "limit_note"]},
     quote=TEXT,
     subject=TEXT,
+    cleared_top_fraction={"type": ["number", "null"]},
 )
 NUMBER = {"type": ["number", "null"]}
 TERMS = _object(
@@ -116,6 +119,7 @@ class FormLimit(BaseModel):
     source: Source
     quote: str
     subject: str = ""
+    cleared_top_fraction: float | None = None
 
     def key(self) -> tuple[str, tuple[str, ...], tuple[str, ...], str]:
         return self.kind, tuple(sorted(self.ad_ids)), tuple(sorted(self.scope_ids)), self.subject

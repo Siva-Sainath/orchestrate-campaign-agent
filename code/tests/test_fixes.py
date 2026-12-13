@@ -169,7 +169,7 @@ def test_a_clear_picture_break_blocks_and_an_unclear_one_is_only_a_finding(
         kind, "limit_note", ad_ids=[ad], scope_ids=[scope], subject="another store address"
     )
     box, ad, scope = _funded_box("case_52", rule)
-    box.media = lambda _ad, _q: mediacheck.MediaVerdict(answer, "saw it")  # type: ignore[arg-type]
+    box.media = lambda _ad, _ask: mediacheck.MediaVerdict(answer, "saw it")  # type: ignore[arg-type]
     found = rulecheck.show_rules(box, submission(), ConstraintForm(limits=[rule]))
     assert [f.severity for f in found] == ([severity] if severity else [])
     assert probe is not box
@@ -177,9 +177,9 @@ def test_a_clear_picture_break_blocks_and_an_unclear_one_is_only_a_finding(
 
 def test_a_text_only_ad_is_no_media_and_never_blocks() -> None:
     ad = {"ad_id": "ad_12", "media_path": ""}
-    assert mediacheck.check(None, ad, "q").status == "no_media"
+    assert mediacheck.check(None, ad, mediacheck.Ask("q")).status == "no_media"
     ad = {"ad_id": "ad_x", "media_path": "media/does_not_exist.jpg"}
-    assert mediacheck.check(None, ad, "q").status == "error"
+    assert mediacheck.check(None, ad, mediacheck.Ask("q")).status == "error"
 
 
 def test_video_frames_are_centred_in_equal_slices_over_the_whole_video() -> None:
