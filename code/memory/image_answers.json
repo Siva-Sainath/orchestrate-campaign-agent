@@ -31,6 +31,10 @@
   "answer": "yes",
   "seen": "Storefront photo is visible above the blue caption band."
  },
+ "5d3583a9dad913788c6574f30fe59e3fc092ed613d852d3d91ce6ad890d6dad9": {
+  "answer": "yes",
+  "seen": "Populated weekly shift schedule visible at 6.6s, 8.5s, and 10.3s."
+ },
  "6453bbd75c740a0f573c8fc552f47502406476c0f8474b7ba8602a4205c15845": {
   "answer": "no",
   "seen": "The front-and-back device render is dark black, not silver."
@@ -50,6 +54,10 @@
  "727e1e7e105eb21a69e37d5108fa7dd0ea28dfff5ee77ee63bf2d64a74d67f1e": {
   "answer": "no",
   "seen": "The visible storefront and cleared area show no other store address."
+ },
+ "8c5a2463baeb791df505b8c8e8fa1624beff1e71112d8ab3d2f291794ebd762e": {
+  "answer": "yes",
+  "seen": "A storefront photo is visible in the upper portion of the artwork."
  },
  "94e2bd1031e98421b490fdda7819de70330a1c75c640d3860b545bca899bc1d7": {
   "answer": "unclear",
@@ -82,5 +90,9 @@
  "f2ff71c90ae213fa5ef7d1181a27722f0ccf4119a3768378844cd888f443501b": {
   "answer": "yes",
   "seen": "A \u201cNew automation\u201d setup modal is visible at 3.8s and 5.3s."
+ },
+ "ff3984df868c2a6887e0e8b3837cb51aa3f9c729d142f5e6f78ca44cc2c797c6": {
+  "answer": "yes",
+  "seen": "Populated weekly shift schedule visible at 6.6\u201310.3s."
  }
 }
