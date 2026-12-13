@@ -10,10 +10,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-PER_MILLION = 1_000_000
-CHARS_PER_TOKEN = 3
-TOKENS_PER_IMAGE = 1500
-LONG_CONTEXT_TOKENS = 272_000
+PER_MILLION = 1_000_000  # prices are per million tokens
+CHARS_PER_TOKEN = 3  # picked by hand: a pessimistic estimate, so the cap check over-reserves
+TOKENS_PER_IMAGE = 1500  # picked by hand: a pessimistic estimate per picture
+LONG_CONTEXT_TOKENS = 272_000  # not in PRICES: a request this large is refused
 # SPEND_LEDGER moves the ledger onto a volume in the container, so a restart keeps the spend.
 LEDGER = Path(os.environ.get("SPEND_LEDGER") or Path(__file__).with_name("spend.jsonl"))
 

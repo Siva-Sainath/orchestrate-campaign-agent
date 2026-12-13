@@ -15,8 +15,10 @@ from task import Task
 from tools import Toolbox
 from verify import verify, verify_row
 
-MAX_FINDINGS = 14
-SHORTEST_RATIONALE = 40
+MAX_FINDINGS = (
+    14  # picked by hand: keeps the findings list short enough for the agent to answer each
+)
+SHORTEST_RATIONALE = 40  # characters; picked by hand, a one-line rationale is refused
 ORDER = {"hard": 0, "performance": 1, "advice": 2}
 
 

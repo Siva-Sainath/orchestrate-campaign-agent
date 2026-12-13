@@ -1,4 +1,4 @@
-"""Count contradictions in a finished run (T10): run-1 rows through the new checks, or run 2.
+"""Count contradictions in a finished run: run-1 rows through the new checks, or run 2.
 
 Evidence tool for the interview and the project report: not used to produce output.csv.
 

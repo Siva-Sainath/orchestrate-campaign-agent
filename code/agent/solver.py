@@ -9,7 +9,7 @@ from scipy.optimize import Bounds, LinearConstraint, milp
 
 Key = tuple[str, str]
 # Small enough never to outweigh a real difference; it only orders equal options.
-TIE = 1e-9
+TIE = 1e-9  # picked by hand: below any real difference
 
 
 @dataclass(frozen=True)

@@ -10,7 +10,9 @@ from typing import Any
 
 import creative_fields
 
-MIN_OUTCOMES_PER_ARM = 10
+MIN_OUTCOMES_PER_ARM = (
+    10  # picked by hand: fewer confirmed outcomes per arm is too thin to credit a test
+)
 LANGUAGES = {
     "en": "english",
     "hi": "hindi",

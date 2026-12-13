@@ -25,8 +25,8 @@ from budget import Meter
 
 CACHE = ROOT / "code" / "memory" / "media_notes.json"
 DEFAULT_MODEL = "gpt-6-luna"
-FRAMES = 8
-WIDTH = 640
+FRAMES = 8  # picked by hand: frames sampled evenly from a video
+WIDTH = 640  # pixels; picked by hand, longest side of a frame sent for reading
 PROMPT = (
     "These are {what} of one advertisement. Report only what is visible: on-screen text word for "
     "word, people, objects, setting, and for frames what happens at each timestamp. Then one "

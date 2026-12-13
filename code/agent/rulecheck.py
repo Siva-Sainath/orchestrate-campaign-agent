@@ -24,14 +24,16 @@ if TYPE_CHECKING:
     from form import ConstraintForm, FormLimit, PriceTerms
     from tools import Toolbox
 
-Z = 1.96
-MIN_TOTAL = 20
-MIN_EACH = 5
-MIN_WORD = 3
-SHARE_PRESENT = 0.35
-LOW_SAMPLE = 5
-RISK_MARGIN = 0.15
-THIN_DENOMINATOR = 30
+Z = 1.96  # statistics: two-sided 95% normal quantile for the Wilson interval
+MIN_TOTAL = 20  # picked by hand: fewest combined outcomes before two ads are compared
+MIN_EACH = 5  # picked by hand: fewest outcomes for the ad being judged worse
+MIN_WORD = 3  # picked by hand: words this short or shorter are ignored when matching a citation
+SHARE_PRESENT = (
+    0.35  # picked by hand: share of a citation's words that must appear in the cached text
+)
+LOW_SAMPLE = 5  # picked by hand: below this many outcomes a result is flagged as thin
+RISK_MARGIN = 0.15  # picked by hand: a second metric within 15% of its limit is flagged as near it
+THIN_DENOMINATOR = 30  # picked by hand; not read by any code today
 NOT_USD = {"USD", "$", "US$", "DOLLAR SIGN", "DOLLAR SIGN ($)"}
 
 

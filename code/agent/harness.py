@@ -31,8 +31,8 @@ from task import Task
 from tools import SUBMIT, Toolbox
 
 MAX_ROUNDS = settings.rounds()
-MAX_STEPS = 16
-NO_GAIN_ROUNDS = 2
+MAX_STEPS = 16  # picked by hand: tool-call turns per round before the round fails
+NO_GAIN_ROUNDS = 2  # picked by hand; not read by any code today
 CONSERVATIVE = (
     "The plan still breaks the checks above. Submit a conservative plan. Fix each hard finding "
     "at its source: a wrong comparison ID, citation or claim is corrected or removed, and does "

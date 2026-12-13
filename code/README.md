@@ -32,7 +32,7 @@ From the repository root (the environment from `uv sync` must be active, or use 
     python3 code/main.py
 
 With no flags this reads `dataset/marketing_requests.csv` (all 500), uses the model named by `AGENT_MODEL`
-(default in `agent/settings.py`; the submitted run used `AGENT_MODEL=gpt-6.1-terra`), runs at most 2 rounds per case,
+(default `gpt-6.1-terra` in `agent/settings.py`, the model of the submitted run), runs at most 2 rounds per case,
 resumes finished cases from the checkpoint beside the output, writes `output.csv` at the repository root and spends
 against bucket `run2` (a $40 hard cap, `budget.py`). `--fresh` discards the checkpoint, `--case case_52` runs one case,
 `--out`, `--requests`, `--bucket`, `--workers` override the defaults. If any case fails, no CSV is written; run again
@@ -138,13 +138,14 @@ Not included: TLS (put the service behind a proxy that terminates it), per-user 
    window bounds. A creative recommendation must cite a line of copy, image detail, segment id or a timestamp inside
    the video. A rule such as "artwork showing another store address is excluded" is checked on the picture itself:
    one targeted yes/no/unclear question to the vision model per (media file, question), cached on disk
-   (`agent/mediacheck.py`). Only a clear break blocks; unclear is a finding.
+   (`agent/mediacheck.py`). A clear break is a performance finding the agent must answer with the ad ID and what the picture shows (it does not
+   block and is not hard); an unclear answer is an advice finding.
 6. **Evaluator in the loop** (`agent/checks.py`, `agent/rulecheck.py`, `agent/recommender.py`). Code findings are typed
    (severity hard / performance / advice, row, rule, evidence id, metric and value, what would fix it). Hard findings
    block: budget, eligibility, caps, capacity, whole dollars, funded ad not proven to meet the second limit, stated
-   limits, a note exclusion or show-rule broken, a creative credited to an invalid comparison. Performance findings
-   say a better plan exists: a funded option clearly worse on the primary result than an eligible unfunded one (Wilson
-   interval, non-overlapping), a second metric near its limit, thin samples, idle money, a test that does not fit,
+   limits, a note exclusion broken, a creative credited to an invalid comparison. Performance findings
+   say a better plan exists: a funded option clearly worse on the primary result than an eligible unfunded one (one 95% Wilson
+   interval on its share of the outcomes, which sits below its share of the spend), a picture that clearly breaks a show-rule, a second metric near its limit, thin samples, idle money, a test that does not fit,
    an uncited claim, an unanswered ask. The advisor (gpt-6-luna) sees the draft, findings and evidence and recommends
    changes with a 0-10 grounding score; it never moves money. The agent must answer every finding still open:
    CHANGED, or KEPT with a record id; a KEEP without one fails the round. The best draft wins: no hard finding, then
@@ -169,10 +170,12 @@ Known limits with numbers: `docs/known_limitations.md` in the repository; loop e
   model-typed, so a given plan's dollars follow from the records and the chosen exclusions. Prompts, models and flags
   are in the trace.
 - Cost of the submitted run is in `evaluation/usage_report.md`. The one-off image and video reading (`agent/media.py`,
-  `agent/creative_fields.py`) is cached in `memory/`; delete the cache to rebuild it (about $0.14 with gpt-6-luna).
+  `agent/creative_fields.py`) is cached in `memory/`; delete the cache to rebuild it (the local spend ledger, not shipped, records $0.14 for the first build: $0.055 media notes and $0.082 creative
+  fields, both with gpt-6-luna).
 - The advisor is the same company as the agent (OpenAI); no Anthropic key was available, so there is no
   cross-vendor second opinion.
-- Vision notes are a lossy 150-word summary (78 of 213 hit the cap); show-rules therefore use a direct picture
+- Vision notes are a lossy summary: the prompt asks for at most 150 words, which is a request and not an enforced cap, and 60 of 213
+  notes run longer (longest 200 words); show-rules therefore use a direct picture
   question, but other creative fields are still the summary.
 - `core/data.py` finds the dataset two folders above itself; set `DATASET_DIR` if `code/` is unpacked elsewhere.
 - The worked sample plans list a metric row for every result; `FLAG_METRIC_ROWS` (off by default) trims rows to the

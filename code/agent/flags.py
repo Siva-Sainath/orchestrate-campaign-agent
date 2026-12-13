@@ -1,4 +1,4 @@
-"""One config module for every Block 2 fix. Each flag is on unless FLAG_<NAME>=0.
+"""One config module for every fix made after run 1. Each flag is on unless FLAG_<NAME>=0.
 
 metric_rows is the one flag that is off unless FLAG_METRIC_ROWS=1.
 Turning a flag off restores the run-1 behaviour of that fix, so each can be ablated alone.
@@ -17,7 +17,7 @@ NAMES = (
     "comparison_rejects",  # F6  an invalid comparison cannot be credited
     "citation_check",  # F7  a creative claim must cite something in the cache
     "computed_test_fields",  # F8  test cost, budget left, fits_budget, fits_deadline from code
-    "advisor_on_fail",  # F9  the advisor runs on every round
+    "advisor_on_fail",  # F9  historical name: the advisor runs on every round, whatever this says
     "secondary_guard",  # F10 funded option needs a confirmed secondary that meets the limit
     "safety_claims",  # F11 unsupported prize, price, health claims are hard findings
     "pending_and_as_of",  # F12 nothing after as_of reaches a model (incl. dated brief lines)

@@ -12,7 +12,7 @@ from task import Task
 from verify import meets
 
 UNITS = {"cost_per_outcome": "USD", "net_value": "USD", "max_confirmed_outcomes": "count"}
-DIGITS = 2
+DIGITS = 2  # picked by hand: money and rates are shown to two decimals, as in the worked samples
 
 
 def _round(value: float | None) -> float | None:
@@ -47,7 +47,7 @@ def primary_value(task: Task, form: ConstraintForm, result: Result) -> float | N
 
 def projection(task: Task, form: ConstraintForm, result: Result) -> dict[str, Any] | None:
     """A forecast computed by code: the price (a stated block price, else the whole budget) times
-    historical outcomes per historical ad dollar, rounded down to whole outcomes (F16). None when
+    historical outcomes per historical ad dollar, rounded down to whole outcomes. None when
     the history has no spend or no settled outcomes."""
     if not result.outcomes or not result.spend:
         return None

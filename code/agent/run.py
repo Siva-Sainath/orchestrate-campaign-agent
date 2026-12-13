@@ -100,7 +100,7 @@ def main() -> int:
     flush()
     missing = [c for c in wanted if c not in done]
     if missing:
-        print(f"{len(missing)} of {len(wanted)} cases not finished; run again with --resume")
+        print(f"{len(missing)} of {len(wanted)} cases not finished; run the same command again")
         return 1
     broken = {c: check(cases[c], parse_plan(done[c])) + problems(done[c]) for c in wanted}
     broken = {c: problems for c, problems in broken.items() if problems}

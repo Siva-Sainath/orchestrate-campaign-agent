@@ -1,4 +1,4 @@
-"""Free ablation on run 1: how many of the 500 each fix would have flagged (Block 5).
+"""Free ablation on run 1: how many of the 500 each fix would have flagged.
 
 Evidence tool for the interview and the project report: not used to produce output.csv.
 

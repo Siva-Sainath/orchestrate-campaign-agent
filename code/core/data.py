@@ -13,7 +13,7 @@ from typing import Any
 from rules import Case, Limit, Metric, Plan, Scope
 
 ROOT = Path(__file__).resolve().parents[2]
-DATASET = Path(os.environ.get("DATASET_DIR", ROOT / "dataset"))
+DATASET = Path(os.environ.get("DATASET_DIR") or ROOT / "dataset")
 
 
 def table(name: str, root: Path = DATASET) -> list[dict[str, Any]]:

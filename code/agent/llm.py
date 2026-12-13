@@ -13,7 +13,7 @@ from observe import send
 
 from budget import PRICES, Meter
 
-MAX_OUTPUT_TOKENS = 8000
+MAX_OUTPUT_TOKENS = 8000  # picked by hand: room for reasoning and a full plan
 SYSTEM = (
     "You help a marketing agency decide where a client's remaining budget goes. Code does all "
     "arithmetic, caps and eligibility from recorded data; you read the client's question and the "
