@@ -42,7 +42,7 @@ class Metric(_Strict):
     scope: Scope
     primary: Primary
     secondary: Secondary
-    spend_usd: float | None = None  # in the worked samples, never added by v6
+    spend_usd: float | None = None  # filled by agent/metrics.py from the gated report
     qualifying_outcomes: int | None = None
 
 

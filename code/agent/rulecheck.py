@@ -138,10 +138,13 @@ def show_rules(box: Toolbox, plan: Submission, form: ConstraintForm) -> list[Fin
                 found.append(
                     make(
                         "show_rule",
-                        "hard",
+                        "performance",
                         f"{ad} in {scope} breaks '{limit.quote}' (picture check: "
                         f"{verdict.status}; saw: {verdict.seen})",
-                        fix="exclude this placement in plan_allocation or fund an ad that passes",
+                        fix=(
+                            "CHANGE: exclude this placement, or KEEP: cite the ad ID and say "
+                            "what its picture shows that meets the rule"
+                        ),
                         tool="plan_allocation",
                         **common,
                     )

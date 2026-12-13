@@ -8,7 +8,9 @@ import comparisons
 import creative_fields
 import evidence
 import flags
+import harness
 import mediacheck
+import metrics
 import pytest
 import rowmodel
 import rulecheck
@@ -153,15 +155,15 @@ def _funded_box(case_id: str, *limits: FormLimit) -> tuple[Toolbox, str, str]:
 @pytest.mark.parametrize(
     ("kind", "answer", "severity"),
     [
-        ("must_not_show", "yes", "hard"),
+        ("must_not_show", "yes", "performance"),
         ("must_not_show", "no", None),
-        ("must_show", "no", "hard"),
+        ("must_show", "no", "performance"),
         ("must_show", "yes", None),
         ("must_show", "unclear", "advice"),
         ("must_not_show", "error", "advice"),
     ],
 )
-def test_a_clear_picture_break_blocks_and_an_unclear_one_is_only_a_finding(
+def test_a_picture_break_must_be_answered_and_an_unclear_one_is_only_a_note(
     kind: str, answer: str, severity: str | None
 ) -> None:
     probe, ad, scope = _funded_box("case_52")
@@ -485,3 +487,19 @@ def test_metric_rows_lists_every_result_by_default_like_the_samples(
     assert len(rows) == len(box.task.evidence.results(box.task.request))
     monkeypatch.setenv("FLAG_METRIC_ROWS", "1")
     assert len(harness._metrics(box.task, box.form, box)) <= len(rows)
+
+
+def test_the_conservative_step_does_not_drop_money_for_a_wrong_id_or_citation() -> None:
+    assert "does not by itself take money" in harness.CONSERVATIVE
+    assert "breaks a limit" in harness.CONSERVATIVE
+
+
+def test_metric_rows_carry_the_spend_and_outcomes_behind_the_primary_value() -> None:
+    task = full("case_236")
+    rows = metrics.metric_rows(task, ConstraintForm(limits=[]))
+    assert rows
+    for row in rows:
+        assert set(row) >= {"spend_usd", "qualifying_outcomes"}
+        primary = row["primary"]
+        if primary["status"] == "confirmed" and primary["name"] == "cost_per_outcome":
+            assert round(row["spend_usd"] / row["qualifying_outcomes"], 2) == primary["value"]

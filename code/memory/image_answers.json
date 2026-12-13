@@ -15,6 +15,10 @@
   "answer": "yes",
   "seen": "A physical purple sign above the booth reads \u201cPostal Service\u201d (0.4s)."
  },
+ "05b872eb10be093d463f08e76c2e0303abab6025d73e4a25e6686f83f3550b90": {
+  "answer": "no",
+  "seen": "A person holds a phone; no first-app-order browsing wording or visual is shown."
+ },
  "0691bc74c0787c8e562086f2edecc5c9745011155308462b3010597f154808d6": {
   "answer": "no",
   "seen": "The visible storefront shows branding and promotional text, but no other store address."
@@ -35,6 +39,10 @@
   "answer": "no",
   "seen": "Single served tan milk tea cup with cocoa cap; the inset shows tea, not matcha."
  },
+ "104a1a3f5d48ef226122b26b9f0dc97b4cb3bd55a0ee8817e59572798b9eaf81": {
+  "answer": "yes",
+  "seen": "At 5.6\u20136.9s, a pickup-time selector displays ASAP and selectable scheduled time slots."
+ },
  "10849ce2cd958e4a898c6b73e22acb5a231b47dc0bfc1b86e2b6d3e211579fe7": {
   "answer": "yes",
   "seen": "At 14.6s, a product card shows a price, Buy button, and payment-card logos."
@@ -42,6 +50,10 @@
  "1216ab81e87ceefc5b3f49ab00cb8b9470e447a428342e21624189315226b9fa": {
   "answer": "yes",
   "seen": "The artwork shows headphones labeled \u201cAirPods Max 2.\u201d"
+ },
+ "123d274019d484932d85e8d6f490c01e8dae88ddc312d21c2fffd96860423547": {
+  "answer": "no",
+  "seen": "At 3.4s a blue clip is visible, but the view is front-facing rather than side-on; no qualifying side-on moving view."
  },
  "12a01d1a596157532fc1b85b49d02a46fe641482ede981b3063342f9a87f9e02": {
   "answer": "yes",
@@ -107,6 +119,14 @@
   "answer": "yes",
   "seen": "Address text shows Mahaveer Nagar, CIDCO, Waluj, Sambhajinagar, Maharashtra 431136."
  },
+ "3fe48c816d2ea9478a9a4977268b89716cc0e9b4cf05561d40a9bb9e8aa8de0b": {
+  "answer": "no",
+  "seen": "The artwork shows two models in Puma clothing, with no early-access drop wording or visual."
+ },
+ "40cc9fdd9c35baf7efc5c4c22193357f753d090fe24e473f4fd090054d381537": {
+  "answer": "yes",
+  "seen": "A populated weekly shift schedule is visible around 6.6\u201310.3s."
+ },
  "419a5ea0bf636159428a5887909a6388e9a5fd1e6b4b0377fe6b7d378c87684e": {
   "answer": "yes",
   "seen": "The artwork shows a guide cover titled \u201cAPI Platform Engineering,\u201d with no \u201cfor Financial Services\u201d label."
@@ -122,6 +142,10 @@
  "51f9ad7040c11c00bd7f0bd4f3584a4bf25278b2a4620b3174e016fab23fc85c": {
   "answer": "yes",
   "seen": "At 1.7s, the presenter is seated behind an open laptop."
+ },
+ "53e1679e05b50e5b3135132bbb2949a8232ed075abb4db0c080674c4d9e2b8bd": {
+  "answer": "no",
+  "seen": "The artwork shows two models in clothing, with no visible early-access drop wording."
  },
  "56cca40d45963b2860ccb3b49b7e9c079479e840fa7f68f1524159b1fdb7527d": {
   "answer": "yes",
@@ -287,6 +311,10 @@
   "answer": "yes",
   "seen": "The artwork displays a street address in Sambhajinagar, Maharashtra."
  },
+ "b5257889f7a334dcd0b57f07486c58e935790576812f00bbd5dc2d7372a4f2fd": {
+  "answer": "yes",
+  "seen": "\u201cOrder ahead in the app\u201d appears at 3.1s, within the 4-second slot."
+ },
  "b56f65fd8369c53ff490b079f5b70ffac39fd0c2c018fec59023b94c9bad2ad2": {
   "answer": "yes",
   "seen": "At 11.2s, the generated draft is visible with its Highlights section."
@@ -294,6 +322,10 @@
  "c58fb6a558fa08946d7d94f661b9c391ee877ff5438068dffceaa55f3b4527e0": {
   "answer": "yes",
   "seen": "A single served CHAGEE cup is shown with a dark cocoa-topped cap."
+ },
+ "c5c372d5a3d1c9f038c722bdd119bcf046987e28fefefd0ece24f5d6214cd149": {
+  "answer": "yes",
+  "seen": "Text says \u201cTrace changes by provider and model.\u201d"
  },
  "c73cbe0ab8b11133623579b4d6b2ebe335eb841d37903a039344f040115c848b": {
   "answer": "yes",
@@ -402,6 +434,10 @@
  "f2ff71c90ae213fa5ef7d1181a27722f0ccf4119a3768378844cd888f443501b": {
   "answer": "yes",
   "seen": "A \u201cNew automation\u201d setup modal is visible at 3.8s and 5.3s."
+ },
+ "f72d76d741ecffb2a03e36fca2480efc025c04f3b814c86962aefa32428b0459": {
+  "answer": "no",
+  "seen": "The artwork and guide cover show no \u201cfor Financial Services\u201d label."
  },
  "ff3984df868c2a6887e0e8b3837cb51aa3f9c729d142f5e6f78ca44cc2c797c6": {
   "answer": "yes",

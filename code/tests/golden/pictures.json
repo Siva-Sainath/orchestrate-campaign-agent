@@ -1,0 +1,19 @@
+{
+  "about": "Picture-rule labels from a by-eye review of the creative against the rule in force at as_of (13 Dec 2026, 10:50 IST). Reviewer: Claude; needs Siva's confirmation. fundable = the ad visibly meets the rule; blocked = it visibly breaks it. Unclear cases are left out.",
+  "cases": {
+    "case_303": {"fundable": ["ad_33"], "blocked": ["ad_34"]},
+    "case_588": {"fundable": ["ad_218"], "blocked": ["ad_219"]},
+    "case_257": {"fundable": ["ad_63"], "blocked": []},
+    "case_610": {"fundable": ["ad_123"], "blocked": []},
+    "case_126": {"fundable": ["ad_199"], "blocked": []},
+    "case_75": {"fundable": ["ad_54"], "blocked": []},
+    "case_638": {"fundable": ["ad_188"], "blocked": []},
+    "case_52": {"fundable": ["ad_71"], "blocked": []},
+    "case_457": {"fundable": ["ad_167"], "blocked": []},
+    "case_627": {"fundable": [], "blocked": ["ad_202", "ad_203"]},
+    "case_127": {"fundable": [], "blocked": ["ad_196", "ad_197"]},
+    "case_157": {"fundable": [], "blocked": ["ad_98"]},
+    "case_242": {"fundable": [], "blocked": ["ad_97"]},
+    "case_435": {"fundable": [], "blocked": ["ad_220", "ad_221"]}
+  }
+}

@@ -33,9 +33,11 @@ MAX_ROUNDS = 2
 MAX_STEPS = 16
 NO_GAIN_ROUNDS = 2
 CONSERVATIVE = (
-    "The plan still breaks the checks above. Submit a conservative plan: call plan_allocation "
-    "leaving out every placement a finding names, cite only records the tools returned, and say "
-    "in the rationale what was held back and why."
+    "The plan still breaks the checks above. Submit a conservative plan. Fix each hard finding "
+    "at its source: a wrong comparison ID, citation or claim is corrected or removed, and does "
+    "not by itself take money from a placement. Leave out a placement only when a hard finding "
+    "says the placement breaks a limit. Cite only records the tools returned, and say in the "
+    "rationale what was held back and why."
 )
 
 

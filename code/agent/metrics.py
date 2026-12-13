@@ -56,6 +56,8 @@ def metric_rows(task: Task, form: ConstraintForm) -> list[dict[str, Any]]:
             {
                 "ad_variant_id": result.ad,
                 "scope": {"scope_id": result.scope},
+                "spend_usd": _round(result.spend),
+                "qualifying_outcomes": result.outcomes,
                 "primary": {
                     "name": request["objective"],
                     "value": _round(primary),

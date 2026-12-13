@@ -14,6 +14,17 @@ Python 3.13 and [uv](https://docs.astral.sh/uv/). Keep `code/` next to `dataset/
     uv sync --frozen
     cp .env.example .env     # set OPENAI_API_KEY; Langfuse keys are optional and only add spans
 
+## From code.zip
+
+The archive holds the contents of `code/` at its root. Unpack it into a folder named `code` beside the kickoff
+`dataset/` folder, or set `DATASET_DIR` to the dataset folder. Then, inside that folder:
+
+    uv sync --frozen
+    cp .env.example .env          # set OPENAI_API_KEY
+    uv run python main.py         # writes ../output.csv
+
+`memory/` holds the cached creative readings and picture answers, so a rerun does not re-read the media.
+
 ## One command
 
 From the repository root (the environment from `uv sync` must be active, or use `uv run --project code`):
@@ -33,6 +44,16 @@ Then the two reports and the staged trace (counted from the trace, never typed):
 
 This writes `code/evaluation/evaluation.md` (one verdict per case_id), `code/evaluation/usage_report.md` (per-model
 calls, tokens, cost, per-request averages) and copies the trace, personal data masked, to `code/traces/`.
+
+## Release gate
+
+A new run replaces the previous `output.csv` only if the regression gate passes. It needs no model call:
+
+    uv run python evaluation/regress.py NEW.csv OLD.csv --samples NEW_SAMPLES.csv
+
+It fails when the output contract breaks (header, row order, arrays only, whole dollars that add up to the budget,
+no key the samples do not use), when any money rule breaks, when a worked sample stops matching to the dollar, or
+when the picture-rule labels in `tests/golden/pictures.json` get worse. It lists every row whose allocation changed.
 
 ## How the agent works
 

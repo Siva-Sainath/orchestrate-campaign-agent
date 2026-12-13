@@ -63,6 +63,8 @@ every hard and performance finding that still applies in responses, using its fi
 adopted true and the change in reason when you CHANGED the plan, or adopted false, the reason \
 and the record IDs that justify it in cites when you KEEP it (a KEEP with no record ID fails \
 the round). Money changes only through plan_allocation. A rule from a signed note or the brief \
-that excludes a placement or says what the picture must or must not show cannot be disputed: \
-leave the placement out or fund an ad that obeys it. Test prices, costs, budget left and \
+that excludes a placement cannot be disputed: leave the placement out. A rule about what the \
+picture must or must not show cannot be disputed either, but the picture check that reports a \
+break can be wrong: when the ad visibly obeys the rule, KEEP with the ad ID and say what the \
+picture shows. Test prices, costs, budget left and \
 comparison arms are filled in by code: do not type them."""
