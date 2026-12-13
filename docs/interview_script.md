@@ -32,7 +32,7 @@ The system is **neuro-symbolic**. A language model handles reading and judgment.
 - **Temporal leakage** is owned by one **point-in-time gate** in code (`core/data.py`, `agent/evidence.py`). It filters every record to `as_of` before any model sees it.
 - **Free-text constraints** are owned by a **constraint extractor** (`agent/form.py`). A model reads the text and returns typed rules. Each rule must carry a **verbatim quote**, and code drops any rule whose quote is not in the source. I call that **quote-grounded extraction**.
 - **Images and videos** are owned by an **offline feature-extraction pass**. A vision model reads each image and eight frames per video. A local speech model transcribes the audio. A second pass turns each description into typed fields, which are cached.
-- **Judgment and explanation** are owned by a **tool-calling agent** with six **typed tools** and **strict structured outputs**.
+- **Judgment and explanation** are owned by a **tool-calling agent** with eight **typed tools** and **strict structured outputs**.
 - **The arithmetic** is owned by an **integer linear program** (`agent/solver.py`). The model decides what to exclude and why. The solver computes every dollar.
 - **Correctness** is owned by a **verifier-in-the-loop evaluator**. Deterministic checks produce typed findings. The agent must answer each finding in a **bounded revision loop**, and code keeps the best draft.
 - **Output integrity** is owned by a **schema-validating writer**. Every row is validated against a Pydantic model that rejects unknown keys before anything reaches `output.csv`.
@@ -107,7 +107,7 @@ An extractor can **hallucinate** a rule. So every rule carries the quote it came
 
 ## The agent chooses its tools inside a typed harness
 
-The agent gets a short system prompt and six tools in `agent/tools.py`: `get_evidence`, `resolve_reports`, `read_creative`, `check_ab_validity`, `plan_allocation`, and `submit_plan`. It chooses which to call and in what order.
+The agent gets a short system prompt and eight tools in `agent/tools.py`: `get_evidence`, `resolve_reports`, `read_creative`, `read_peer`, `project_outcomes`, `check_ab_validity`, `plan_allocation`, and `submit_plan`. It chooses which to call and in what order.
 
 It gets no shell. I **narrowed the action space**: no code execution, no file writes, no network calls, and no tool that accepts a dollar amount.
 
@@ -244,7 +244,7 @@ If this became a service, I would add a per-caller token-bucket rate limit and a
 - `agent/evidence.py`: the point-in-time evidence for one case.
 - `agent/form.py`: the constraint extractor.
 - `agent/media.py`, `agent/creative_fields.py`, `agent/mediacheck.py`: the creative pipeline and the picture check.
-- `agent/tools.py`: the six tools.
+- `agent/tools.py`: the eight tools.
 - `agent/allot.py` and `agent/solver.py`: eligibility and the integer program.
 - `agent/checks.py` and `agent/rulecheck.py`: the deterministic checks.
 - `agent/recommender.py`: the advisor.

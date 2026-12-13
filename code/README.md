@@ -112,6 +112,14 @@ when the picture-rule labels in `tests/golden/pictures.json` get worse. It lists
 
 Each fix has a flag in `agent/flags.py` (`FLAG_<NAME>=0` turns it off).
 
+## Which code produced the submitted output.csv
+
+The submitted `output.csv` was written by commit `7db5dc9`. This archive is built from a later commit that changes no
+agent or core behaviour: dead code removed (`agent/job.py`, `tools.Done`, `rulecheck.why_unfundable`), the three
+reader models made strict (606 recorded reader forms from the traces still validate), evidence tools labelled "not
+used to produce output.csv", prose corrected, and new tests and offline evaluator parts. `./check` is green on it.
+Known limits with numbers: `docs/known_limitations.md` in the repository; loop evidence: `docs/loop_ablation.md`.
+
 ## Reproducibility, cost and known limits
 
 - Model calls are not deterministic: two runs can differ in wording and, rarely, in the funded split. Money is not

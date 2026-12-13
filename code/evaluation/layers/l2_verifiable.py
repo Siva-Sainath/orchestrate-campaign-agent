@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from itertools import permutations
 from typing import Any
 
+import comparisons
 from data import parse_plan
 from evidence import Result, case_file
 from form import ConstraintForm
@@ -128,12 +129,36 @@ def metrics_agree(task: Task, form: ConstraintForm, row: dict[str, str]) -> floa
 
 
 def comparisons_valid(task: Task, row: dict[str, str]) -> float:
+    """Comparison IDs exist: each analyzed comparison names a recorded comparison and its arms.
+    Code copies these IDs from the records, so this part is close to 1.0 by construction; it
+    guards the copy, not the reasoning. `comparison_credit` checks the reasoning."""
     arms: dict[str, set[str]] = {}
     for t in case_file(task.request, task.evidence, task.root)["ab_tests"]:
         arms.setdefault(t["comparison_id"], set()).add(t["arm_id"])
     done = [c for c in json.loads(row["comparisons_json"]) if c["status"] == "analyzed"]
     good = [c["comparison_id"] in arms and set(c["arms"]) <= arms[c["comparison_id"]] for c in done]
     return sum(good) / len(good) if good else 1.0
+
+
+def comparison_credit(task: Task, row: dict[str, str]) -> float:
+    """Share of creative credits that rest on a comparison the code verdict calls valid
+    (isolated change, settled and published arms, enough outcomes). 1.0 when nothing is credited."""
+    records = case_file(task.request, task.evidence, task.root)
+    analyzed = {
+        c["comparison_id"]
+        for c in json.loads(row["comparisons_json"])
+        if c["status"] == "analyzed" and c.get("comparison_id")
+    }
+    sources = json.loads(row["creative_recommendations_json"])
+    credited = sorted({r["source_id"] for r in sources if r.get("source_id") in analyzed})
+    if not credited:
+        return 1.0
+    good = []
+    for cid in credited:
+        total = sum(t["comparison_id"] == cid for t in task.evidence.tests)
+        visible = sum(t["comparison_id"] == cid for t in records["ab_tests"])
+        good.append(comparisons.verdict(records, total - visible, cid).valid)
+    return sum(good) / len(good)
 
 
 def _numbers_in(value: Any) -> list[float]:
@@ -241,6 +266,7 @@ def score(graded: Graded, said: list[dict[str, Any]]) -> dict[str, Any]:
         "rules": 0.0 if broken else 1.0,
         "metrics": metrics_agree(task, form, row),
         "comparisons": comparisons_valid(task, row),
+        "comparison_credit": comparison_credit(task, row),
         "claims": claims_hold(graded, said),
     }
     known = traceable(task, form, row)

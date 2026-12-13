@@ -24,7 +24,7 @@ Thirty-seven requests come with worked answers. You split them into 25 developme
 
 ## 2. How the system works today
 
-The agent is a model with six typed tools. Code does every calculation and every check. A second model gives advice. The agent revises its plan at most once.
+The agent is a model with eight typed tools. Code does every calculation and every check. A second model gives advice. The agent revises its plan at most once (`AGENT_MAX_ROUNDS`, default 2 rounds).
 
 ```
  Request row        Campaign tables          Ad images and videos
@@ -59,10 +59,12 @@ One request moves through these steps:
 1. **Date filter.** Code reads the campaign tables and keeps only records published and in effect on or before `as_of` (`code/core/data.py`, `code/agent/evidence.py`). Pending results stay empty, never zero.
 2. **Creative reading, done once per ad.** Before any run, `gpt-6-luna` described every ad image and sampled video frames. A local speech model transcribed the audio. A second pass turned each description into fields such as the text shown, cities, currency, claims, and any hidden instruction (`code/agent/media.py`, `code/agent/creative_fields.py`). These readings use only the ad itself, never its results, so they cannot leak future data.
 3. **Limit reader.** Some limits exist only as words in the question, the brief, or a note on an ad limit. `gpt-6-luna` reads that text twice and returns typed rules. Code drops any rule whose quote is not in the text (`code/agent/form.py`). Since v6, the reader sees only the newest note for each ad and placement.
-4. **Agent.** The agent model gets a short system prompt and six tools (`code/agent/tools.py`). It cannot run code or write files.
+4. **Agent.** The agent model gets a short system prompt and eight tools (`code/agent/tools.py`). It cannot run code or write files.
 	- `get_evidence` returns the request, brief, placements, ads, and limits.
 	- `resolve_reports` returns each ad's numbers, computed by code.
 	- `read_creative` returns the cached creative fields for one ad.
+	- `read_peer` returns another advertiser's ad and its reports by brand name, with facts code computes on how its success event, dates, platforms and report windows differ from the client's. A peer is never fundable (added in v8).
+	- `project_outcomes` computes a forecast when the request asks for one: price times historical outcomes per dollar, rounded down. The metric rows then carry status `projected` (added in v9).
 	- `check_ab_validity` returns facts about a finished A/B test and, since v6, a code verdict.
 	- `plan_allocation` takes the agent's exclusions and sends them to a whole-dollar solver (`code/agent/solver.py`). The agent never types an amount.
 	- `submit_plan` takes the agent's words: comparisons, creative advice, evidence, and rationale.
@@ -72,6 +74,12 @@ One request moves through these steps:
 8. **Keep best and write.** Code keeps the best draft. If no draft passes, the agent writes one cautious plan. If that also fails, the case fails and no CSV is written. The writer checks every row again and refuses to write unknown keys (`code/agent/rowmodel.py`).
 
 Each v6 fix sits behind a switch in `code/agent/flags.py`, so you can turn one off and measure what it changes.
+
+### The three layers
+
+1. **Agent evaluator**, at run time, inside the loop: `code/agent/rulecheck.py`, `checks.py`, `recommender.py` and the advisor model. It produces findings the agent must answer before a row is written.
+2. **Offline evaluator**, after a run, no model call where possible: `code/evaluation/` (layers L0 to L6, `report.py`, the gate `regress.py`, `picture_labels.py`, `audit.py`, `loop_ablation.py`). It reads finished files and never feeds answers into the agent.
+3. **Test suite**, code correctness, no model call: `code/tests/`, run by `./check`. `tests/test_layers_separate.py` fails if runtime code imports anything from `evaluation/`.
 
 ## 3. Understanding what I have built
 
@@ -173,7 +181,7 @@ An extractor can **hallucinate** a rule. So every rule carries the quote it came
 
 #### The agent chooses its tools inside a typed harness
 
-The agent gets a short system prompt and six tools in `agent/tools.py`: `get_evidence`, `resolve_reports`, `read_creative`, `check_ab_validity`, `plan_allocation`, and `submit_plan`. It chooses which to call and in what order.
+The agent gets a short system prompt and eight tools in `agent/tools.py`: `get_evidence`, `resolve_reports`, `read_creative`, `read_peer`, `project_outcomes`, `check_ab_validity`, `plan_allocation`, and `submit_plan`. It chooses which to call and in what order.
 
 It gets no shell. I **narrowed the action space**: no code execution, no file writes, no network calls, and no tool that accepts a dollar amount.
 
@@ -310,7 +318,7 @@ If this became a service, I would add a per-caller token-bucket rate limit and a
 - `agent/evidence.py`: the point-in-time evidence for one case.
 - `agent/form.py`: the constraint extractor.
 - `agent/media.py`, `agent/creative_fields.py`, `agent/mediacheck.py`: the creative pipeline and the picture check.
-- `agent/tools.py`: the six tools.
+- `agent/tools.py`: the eight tools.
 - `agent/allot.py` and `agent/solver.py`: eligibility and the integer program.
 - `agent/checks.py` and `agent/rulecheck.py`: the deterministic checks.
 - `agent/recommender.py`: the advisor.
