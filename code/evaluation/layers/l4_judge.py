@@ -16,7 +16,7 @@ from settings import model
 
 GRADE = {"type": "integer", "enum": [0, 1, 2, 3, 4]}
 MAYBE_GRADE = {"type": ["integer", "null"]}
-RUBRIC = _object(
+JUDGE_MARKS = _object(
     rationale=GRADE, creative=MAYBE_GRADE, test_design=MAYBE_GRADE, criteria=GRADE, reasons=TEXT
 )
 PAIR = _object(winner={"type": "string", "enum": ["A", "B"]}, why=TEXT)
@@ -43,7 +43,7 @@ def _judge(session: Session) -> Session:
 
 def judge(session: Session, records: dict[str, Any], row: dict[str, str]) -> dict[str, Any]:
     prompt = f"RECORDS: {json.dumps(records, default=str)}\nPLAN: {json.dumps(_plan(row))}"
-    marks = _judge(session).ask("judge", prompt, RUBRIC)
+    marks = _judge(session).ask("judge", prompt, JUDGE_MARKS)
     given = [marks[k] for k in ("rationale", "creative", "test_design", "criteria")]
     kept = [g for g in given if g is not None]
     return {"score": sum(kept) / (TOP * len(kept)), "marks": marks}

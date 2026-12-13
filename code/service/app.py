@@ -26,6 +26,9 @@ from service.ratelimit import Limiter
 
 MAX_BODY_BYTES = 1024  # a plan request is one case ID; anything larger is refused unread
 SHORTEST_TOKEN = 32  # characters; a shorter shared secret is refused at start
+# Seconds a connection may sit idle before the server closes it, so a client that connects and
+# sends nothing (slowloris) cannot hold a thread for ever. Picked by hand; a plan request is tiny.
+REQUEST_TIMEOUT_S = 30.0
 
 
 class RefusedError(Exception):
@@ -92,11 +95,13 @@ class Service:
         return None
 
     def plan_reply(self, request: Request) -> Reply:
+        if request.size < 0:
+            return Reply(400, {"error": "Content-Length must be a whole number, zero or more"})
         if request.size > MAX_BODY_BYTES:
             return Reply(413, {"error": f"body over {MAX_BODY_BYTES} bytes"})
         try:
             case_id = json.loads(request.read(request.size))["case_id"]
-        except (ValueError, KeyError, TypeError):
+        except (ValueError, KeyError, TypeError, RecursionError, OSError):
             return Reply(400, {"error": 'send {"case_id": "..."}'})
         if not isinstance(case_id, str):
             return Reply(400, {"error": "case_id must be a string"})
@@ -133,9 +138,21 @@ def log(event: dict[str, Any]) -> None:
     sys.stderr.write(json.dumps({"at": round(time.time(), 3), **event}) + "\n")
 
 
+def content_length(value: str | None) -> int:
+    """The declared body size; -1 when the header is not a whole number of zero or more."""
+    if value is None or not value.strip():
+        return 0
+    try:
+        size = int(value)
+    except ValueError:
+        return -1
+    return size if size >= 0 else -1
+
+
 def handler(service: Service) -> type[BaseHTTPRequestHandler]:
     class Handler(BaseHTTPRequestHandler):
         server_version = "campaign-agent"
+        timeout = REQUEST_TIMEOUT_S
         sys_version = ""
 
         def log_message(self, format: str, *args: Any) -> None:  # base signature
@@ -148,7 +165,7 @@ def handler(service: Service) -> type[BaseHTTPRequestHandler]:
                     path=self.path,
                     caller=self.client_address[0],
                     auth=self.headers.get("Authorization"),
-                    size=int(self.headers.get("Content-Length") or 0),
+                    size=content_length(self.headers.get("Content-Length")),
                     read=self.rfile.read,
                 )
             )
@@ -169,5 +186,11 @@ def handler(service: Service) -> type[BaseHTTPRequestHandler]:
     return Handler
 
 
-def serve(service: Service, address: tuple[str, int]) -> ThreadingHTTPServer:
-    return ThreadingHTTPServer(address, handler(service))
+class Server(ThreadingHTTPServer):
+    """Handler threads are daemons, so a stuck connection never blocks shutdown."""
+
+    daemon_threads = True
+
+
+def serve(service: Service, address: tuple[str, int]) -> Server:
+    return Server(address, handler(service))

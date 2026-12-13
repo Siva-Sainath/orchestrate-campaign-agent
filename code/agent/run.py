@@ -66,9 +66,27 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
+def refusal(args: argparse.Namespace) -> str | None:
+    """Why this run cannot start, checked before any file is written or any client is built."""
+    if not args.dataset.is_dir():
+        return f"dataset folder not found: {args.dataset}"
+    if not args.requests.is_file():
+        return f"requests file not found: {args.requests}"
+    known = read_csv(args.requests)
+    if not known:
+        return f"no requests in {args.requests}"
+    unknown = [c for c in args.case or [] if c not in known]
+    if unknown:
+        return f"unknown case_id: {', '.join(unknown)}"
+    return None
+
+
 def main() -> int:
     load_dotenv(Path(__file__).resolve().parents[1] / ".env")
     args = parse_args()
+    if problem := refusal(args):
+        print(problem)
+        return 2
     evidence = Evidence(args.dataset)
     cases = load_cases(args.requests, args.dataset)
     requests = read_csv(args.requests)

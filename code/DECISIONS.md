@@ -166,7 +166,7 @@ Public fork created at the user request.
 
 | ID | Decision | Evidence | Who |
 |---|---|---|---|
-| D-21 | Agent works only through six typed tools (Pydantic shapes, strict schemas): get_evidence, resolve_reports, read_creative, check_ab_validity, plan_allocation (solver), submit_plan. No shell. | v5 plan; rubric scores tool craft | user (v5) |
+| D-21 | Agent works only through six typed tools (Pydantic shapes, strict schemas): get_evidence, resolve_reports, read_creative, check_ab_validity, plan_allocation (solver), submit_plan. No shell. | v5 plan; the review scores tool craft | user (v5) |
 | D-22 | Evaluator = code checks (evidence_retrieved, comparison_supports_claim, within_limits, rationale, safety) + a cheaper recommender that only advises. Max 3 rounds, stop on repeat or 2 rounds without gain; best plan kept | v5 loop contract | user (v5) |
 | D-23 | Code never writes a row. If any row breaks a rule the CSV is not written | user rule | user |
 | D-24 | Exclusion only for an explicit ban or a limit in effect (case_04, M11) | case_04 matched after | user (M11) |

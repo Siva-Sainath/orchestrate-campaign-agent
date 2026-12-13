@@ -97,7 +97,7 @@ means no row can change, behaviour means a row could change.
 | `tests/test_golden.py`, `./check` sample regression | 37 hand-worked samples | OK |
 | `tests/test_solver.py` | Hypothesis properties (budget, caps, whole dollars), not the solver's own output | OK |
 | `evaluation/verify_rules.py` | Bounded exhaustive check plus proof that `rules.check` can fail | OK |
-| `tests/golden/pictures.json` | 14 picture labels, made by Claude by eye, not by Siva | WEAKNESS (labeller is part of the build) |
+| `tests/golden/pictures.json` | 14 picture labels, made by Claude by eye, not by the repository owner | WEAKNESS (labeller is part of the build) |
 | L2 `metrics_agree` | Same codebase recomputes the value (E) | WEAKNESS |
 
 ## G. Rationale against the row (run 3)

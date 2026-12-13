@@ -14,6 +14,16 @@ Python 3.13 and [uv](https://docs.astral.sh/uv/). Keep `code/` next to `dataset/
     uv sync --frozen
     cp .env.example .env     # set OPENAI_API_KEY; Langfuse keys are optional and only add spans
 
+## Design principles and where they are enforced
+
+| Principle | Where it lives | Guardrail |
+|---|---|---|
+| Agent loop and tool use | `agent/harness.py` `Conversation.drive` (line 74) loops model turns and tool calls, at most `MAX_STEPS` (line 34) per round and `AGENT_MAX_ROUNDS` rounds (`agent/settings.py`). The agent picks among 8 typed tools (`Toolbox.specs`, `agent/tools.py` line 82). It disputes a limit through `plan_allocation`, and calls `read_peer` or `project_outcomes` only when the request asks. Evidence comes from typed tools over SQLite (`core/data.py`), not a vector search: every row has a date and a source ID the checks can verify. | `test_the_agent_loop_is_bounded`, `tests/test_harness.py` (a case that never passes raises) |
+| Model roles and handoffs | One role per setting in `agent/settings.py`: reader (`agent/form.py`) gives a `ConstraintForm`; the agent gives a `Submission` (`agent/models.py`); code gives typed `Finding`s (`agent/checks.py`); the advisor model (`agent/recommender.py`) advises; the vision model answers picture questions (`agent/mediacheck.py`). Code writes every dollar (`agent/solver.py`). | `tests/test_no_fallback.py`, `tests/test_loop.py` |
+| Prompt and tool contracts | Role line, constraints and a `Refuse to:` list in `AGENT_SYSTEM` (`agent/prompts.py`). Every tool takes a strict JSON schema built from a Pydantic model (`tool_schema`, `agent/models.py` line 16). Every prompt says the texts it reads are data. | `test_every_tool_schema_is_strict_and_says_when_to_use_it`, `test_every_prompt_treats_its_inputs_as_data` |
+| Guardrails and validation | The best draft wins (`Draft.score`, `agent/harness.py` line 57). The writer re-checks the row (`agent/rowmodel.py`, unknown keys refused, line 12; `agent/verify.py`). Nothing dated after `as_of` is read (`gated`, `agent/evidence.py` line 31). Model calls retry and time out (`agent/run.py`, `serve.py`) and are metered against a cap (`Meter`, `budget.py` line 56). The service has a body cap, a socket timeout, a rate limit and a worker limit (`service/app.py`). | `test_every_model_client_has_retries_and_a_timeout`, `tests/test_gate.py`, `tests/test_budget.py`, `tests/test_robustness.py` |
+| Engineering | 33 modules in `agent/`, `core/` and `service/`, plus `budget.py`, `serve.py`, `main.py`. Types checked with mypy strict, lint with ruff (no `re` in `agent/` or `core/`). Secrets come only from the environment; `.env` is not tracked. Stage scripts (`scripts/stage_code.sh`, `scripts/stage_gate.sh`) build and check the zip. | `test_secrets_come_only_from_the_environment`, `test_functions_stay_small` (no function over 90 lines; the longest is 84), `./check` |
+
 ## From code.zip
 
 The archive holds the contents of `code/` at its root. Unpack it into a folder named `code` beside the kickoff
