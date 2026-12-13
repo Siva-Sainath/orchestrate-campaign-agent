@@ -6,6 +6,39 @@ Sources are the session log `log.txt`, the git history, `decisions.tsv`, `code/D
 
 **Status at 13 Dec 2026, about 08:00 IST.** Run 1 finished all 500 requests on `gpt-6.2-sol` for $18.63, with 0 rule breaks in the writer's check. Its output is backed up in `~/orchestrate-backups/`. A background agent is building the v6 fixes; run 2 on `gpt-6.1-terra` has not started. Nothing is submitted. Code freeze is 14:30 IST and the challenge closes at 18:00 IST.
 
+## Final state: run 4 (13 Dec 2026, 13:00 IST)
+
+Numbers below are recomputed from files: `synthetic_data/v10/run4.csv`, `synthetic_data/v7/run3.csv`, `synthetic_data/v6/run2.csv`, their traces, `docs/run_choice.md`, `docs/loop_ablation.md`, `docs/known_limitations.md`.
+
+| measure | run 2 | run 3 | run 4 (submitted) |
+|---|---:|---:|---:|
+| code commit | `badc0e4` | `2b6ffc8` | `7db5dc9` |
+| 37 samples dollar-exact | 37/37 | 37/37 | 37/37 (final code, `samples_final.csv`) |
+| money-rule breaks (`audit.py`) | 0 | 0 | 0 |
+| requests that fund nothing | 26 | 20 | 14 |
+| labelled fundable ads funded (of 9) | 2 | 4 | 7 |
+| labelled blocked ads funded (of 10) | 0 | 2 | 2 |
+| funded lines with a confirmed, passing second metric | 561 of 561 | 566 of 566 | 571 of 571 |
+| requests with `projected` rows | 0 | 0 | 20 |
+| requests citing a peer ad | 0 | not counted | 32 |
+| creative claim cites nothing (`replay.py`) | 7 | 6 | 11 |
+| citation not in cache (`replay.py`) | 9 | 7 | 19 |
+| L2 claims part (offline evaluator) | 0.844 | not run | 0.807 |
+| L2 rules / metrics / comparisons | 0.996 / 0.9975 / 1.0 | not run | 0.996 / 0.9975 / 1.0 |
+| cost of the run | $7.50 | $7.44 | $8.20 |
+
+What changed after run 3 (each with a test and a slice, see `docs/loop_ablation.md` and the log):
+
+1. `read_peer` tool: peer ads were invisible to the agent (their deliveries sit in placements that belong to no case), so peer questions could not cite the peer ad as the worked sample does. Now 32 requests cite one.
+2. `project_outcomes` tool: forecast questions were answered with historical values labelled `confirmed`. Code now computes the projection (price times historical outcomes per dollar, rounded down) and the rows say `projected`.
+3. Finding texts name the exact fix; a near-limit second metric clears when the rationale states the margin; a new finding asks a video ad's recommendation to use the per-segment data.
+4. Loop ablation (69 requests, 1 round against 2 rounds): blocked ads wrongly funded 4 against 2, creative claims citing nothing 19 against 0, open performance findings 52 against 46, samples 37/37 both. Cost: 4 more requests fund nothing (10 to 14).
+
+Three layers: agent evaluator (runtime), offline evaluator (`code/evaluation/`), test suite (`code/tests/`). A test fails if runtime code imports the offline evaluator.
+
+Gate: run 4 passes against run 3. Against run 2 it fails on one line, blocked ads funded 2 against 0 (`ad_220` in case_435 and `ad_203` in case_627; the labels are per ad, the rules per placement). Run 4 was chosen. Spend in bucket run2 this session: $15.90 of the $22 ceiling.
+
+
 ## 1. The challenge
 
 A marketing agency runs 30 client campaigns. There are 500 client requests. For each request you decide which ads get money, in which placements, and how much of a fixed budget each gets. The plan must also protect a second metric that the client names, such as "uninstalls at or below 10%".
