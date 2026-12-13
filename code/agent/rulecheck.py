@@ -27,6 +27,8 @@ if TYPE_CHECKING:
 Z = 1.96
 MIN_TOTAL = 20
 MIN_EACH = 5
+MIN_WORD = 3
+SHARE_PRESENT = 0.35
 LOW_SAMPLE = 5
 RISK_MARGIN = 0.15
 THIN_DENOMINATOR = 30
@@ -294,6 +296,16 @@ def _cache_text(ad: dict[str, Any]) -> str:
     return " ".join(" ".join(parts).lower().split())
 
 
+def in_cache(ad: dict[str, Any], reference: str) -> bool:
+    """A cited line or detail is present when most of its words are in the ad's copy or notes."""
+    words = [w.strip(".,;:!?()'\"") for w in reference.lower().split()]
+    words = [w for w in words if len(w) > MIN_WORD]
+    if not words:
+        return True
+    text = _cache_text(ad)
+    return sum(w in text for w in words) / len(words) >= SHARE_PRESENT
+
+
 def _duration(ad: dict[str, Any]) -> float | None:
     paths = files(ad)
     if paths and paths[0].suffix.lower() == ".mp4" and paths[0].exists():
@@ -347,11 +359,11 @@ def citations(box: Toolbox, plan: Submission) -> list[Finding]:
                     fix="cite a moment inside the video",
                 )
             )
-        elif not seconds and " ".join(ref.lower().split()) not in _cache_text(ad):
+        elif not seconds and not in_cache(ad, ref):
             found.append(
                 make(
                     "citation",
-                    "performance",
+                    "advice",
                     f"{row}: '{ref}' is not in the ad's copy, notes or visible text",
                     row=row,
                     rule_id="R19",

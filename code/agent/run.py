@@ -26,6 +26,7 @@ from harness import solve_case
 from llm import Session, Trace
 from observe import flush
 from plan import write
+from rowmodel import problems
 from rules import check
 from settings import model
 from task import Task
@@ -101,7 +102,7 @@ def main() -> int:
     if missing:
         print(f"{len(missing)} of {len(wanted)} cases not finished; run again with --resume")
         return 1
-    broken = {c: check(cases[c], parse_plan(done[c])) for c in wanted}
+    broken = {c: check(cases[c], parse_plan(done[c])) + problems(done[c]) for c in wanted}
     broken = {c: problems for c, problems in broken.items() if problems}
     if broken:
         print(

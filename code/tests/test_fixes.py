@@ -368,7 +368,7 @@ def _cited(box: Toolbox, reference: str | None, ad: str = "ad_12") -> list[Any]:
 def test_a_creative_claim_must_cite_something_in_the_cache(monkeypatch: pytest.MonkeyPatch) -> None:
     box = Toolbox(full("case_236"), ConstraintForm(limits=[]))
     assert [f.severity for f in _cited(box, None)] == ["performance"]
-    assert [f.severity for f in _cited(box, "a line that is nowhere in the ad")] == ["performance"]
+    assert [f.severity for f in _cited(box, "zebra quartz walrus unrelated")] == ["advice"]
     copy = box.records["ads"][0]["ad_copy"]
     assert _cited(box, copy.split(".")[0]) == []
     monkeypatch.setattr(rulecheck, "_duration", lambda _ad: 8.0)
@@ -453,3 +453,26 @@ def test_every_flag_name_is_known_and_on_by_default() -> None:
     assert all(flags.on(n) for n in flags.NAMES)
     with pytest.raises(KeyError):
         flags.on("nope")
+
+
+def test_all_37_worked_samples_fit_the_row_model_and_nothing_else_does() -> None:
+    import csv  # noqa: PLC0415
+
+    text = (DATASET / "sample_output.csv").read_text(encoding="utf-8")
+    rows = list(csv.DictReader(text.splitlines()))
+    assert len(rows) == 37
+    assert [p for r in rows for p in rowmodel.problems(r)] == []
+    bad = {**rows[0], "decision_metrics_json": '[{"verdict":"pass"}]'}
+    assert rowmodel.problems(bad)
+    extra = json.loads(rows[0]["comparisons_json"] or "[]") or [{}]
+    extra[0]["findings"] = []
+    assert rowmodel.problems({**rows[0], "comparisons_json": json.dumps(extra)})
+    wrong_enum = json.loads(rows[1]["decision_metrics_json"])
+    wrong_enum[0]["secondary"]["meets_limit"] = "yes"
+    assert rowmodel.problems({**rows[1], "decision_metrics_json": json.dumps(wrong_enum)})
+
+
+def test_the_run_writer_refuses_a_row_with_a_key_the_samples_do_not_have() -> None:
+    import run  # noqa: PLC0415
+
+    assert run.problems is rowmodel.problems

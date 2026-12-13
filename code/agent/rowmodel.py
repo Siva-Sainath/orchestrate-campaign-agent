@@ -33,6 +33,8 @@ class Secondary(Primary):
     operator: StrictStr
     limit: float
     meets_limit: StrictBool | None
+    numerator: int | None = None
+    denominator: int | None = None
 
 
 class Metric(_Strict):
@@ -40,6 +42,8 @@ class Metric(_Strict):
     scope: Scope
     primary: Primary
     secondary: Secondary
+    spend_usd: float | None = None  # in the worked samples, never added by v6
+    qualifying_outcomes: int | None = None
 
 
 class Recommendation(_Strict):
@@ -48,6 +52,7 @@ class Recommendation(_Strict):
     proposed_change: StrictStr
     reference: StrictStr | None = None
     source_id: StrictStr | None = None
+    reason: StrictStr | None = None
 
 
 class Comparison(_Strict):
@@ -102,4 +107,17 @@ def problems(row: dict[str, str]) -> list[str]:
             cell.get("fits_budget") is not None or "available_for_test_usd" in cell
         ):
             found.append("shape: a test with no cost cannot say whether it fits the budget")
+    return found
+
+
+def key_sets(rows: list[dict[str, str]]) -> dict[str, set[str]]:
+    """Every object key used in each JSON column, for diffing a run against the worked samples."""
+    found: dict[str, set[str]] = {c: set() for c in SHAPES}
+    for row in rows:
+        for column in SHAPES:
+            for cell in json.loads(row[column]):
+                found[column] |= set(cell)
+                for nested in ("primary", "secondary", "scope"):
+                    if isinstance(cell.get(nested), dict):
+                        found[column] |= {f"{nested}.{k}" for k in cell[nested]}
     return found
