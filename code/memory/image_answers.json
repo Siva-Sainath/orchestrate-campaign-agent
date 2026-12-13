@@ -11,6 +11,10 @@
   "answer": "no",
   "seen": "The cleared top 76% shows no store address; the printed address is below it."
  },
+ "04cd6aa393f9201af50cc352f275cbd4457169539e76defeb8c09edd833ecf56": {
+  "answer": "no",
+  "seen": "The presenter holds a purple message board at 1.2\u20134.2s; no animated-only card is shown."
+ },
  "056a3ec34914fe7f3580ac43e2f14419972ea5ac252df6c68f6e0234ba730848": {
   "answer": "yes",
   "seen": "A physical purple sign above the booth reads \u201cPostal Service\u201d (0.4s)."
@@ -27,6 +31,10 @@
   "answer": "no",
   "seen": "The image continues to the bottom edge, showing the full slogan panel rather than only the top 76%."
  },
+ "0b351756762075413d9d29cc8c32dabfe734c1184f47870af22d20ff6de82173": {
+  "answer": "yes",
+  "seen": "At 3.8s, the automation setup dialog is shown with trigger fields for frequency, time of day, and day of week."
+ },
  "0b544edafeff12b43c3d7f0e3c04d7d4d48487e14f87413f38eef4fe50223caa": {
   "answer": "yes",
   "seen": "At 1.0s, the opening frame displays \u201cSAMSUNG presents.\u201d"
@@ -34,6 +42,10 @@
  "0ef6f1e47493af17c1ac28b41467ad80bcd9b08ceeb71a9cf0ce23a830a0efba": {
   "answer": "yes",
   "seen": "At 5.6\u20136.9s, a visible pickup-time selector shows pickup options including \u201cASAP\u201d and scheduled time slots."
+ },
+ "0effb41c3956b4837cdf806345ed9b70b8f9225924b6d237bbaa77e3b8b2a03c": {
+  "answer": "yes",
+  "seen": "At 11.2s, the generated release-notes draft is visible with a \u201cHighlights\u201d section."
  },
  "0f6e7127f8871cc5802df48477ebfcc539599a11d7608e8e537cb79295ddef63": {
   "answer": "yes",
@@ -63,6 +75,14 @@
   "answer": "yes",
   "seen": "The phone\u2019s back and frame are visibly light silver."
  },
+ "165777debe3c4e28fe06f291f8324038a0573448a8fc257c44815cbbf331cb16": {
+  "answer": "yes",
+  "seen": "At 3.8s, an automation setup dialog is shown with trigger fields for frequency, time of day, and day of week."
+ },
+ "1675b482ef1387f80d078a399305d6ded795c8e605c4a89a782db4417b64af21": {
+  "answer": "yes",
+  "seen": "Storefront photo of the Amul parlour is visible from about y=71 to y=308, within the cleared top 76%."
+ },
  "17908d4683b05cb2561ef8021a9fc83e005eca453ac652882868711603034e8d": {
   "answer": "yes",
   "seen": "At 3.1s, text reads \u201cOrder ahead in the app.\u201d"
@@ -87,6 +107,10 @@
   "answer": "yes",
   "seen": "At 5.6\u20136.9s, a visible pickup-time selector shows pickup options including 3\u20136 minutes and scheduled times."
  },
+ "1ccf02df62d2c2c88223d4efcffe8b3609807c1e18a25fc28e12e313278e616c": {
+  "answer": "no",
+  "seen": "At 1.8s a green-sweater man appears, but the remaining footage shows a different man in a dark sweater, often behind a laptop."
+ },
  "232f73fda36ec431c8f8aa6a67a75ca4ccaf6ae137c9d18b742437e36fe1d94a": {
   "answer": "yes",
   "seen": "The storefront photo is visibly cropped at the bottom, showing its upper portion."
@@ -98,6 +122,10 @@
  "288fdfb848eb191901917f6894cbdb0e75a8aae7fe5cbba8b0312b2e5698b73f": {
   "answer": "yes",
   "seen": "Child plays with the Country Home dollhouse and animal figures (5.6s)."
+ },
+ "2b11a11ee3c42c56ea00bbd8570085bb3e69c0e10d394aa306a4cd20cab3ef1c": {
+  "answer": "yes",
+  "seen": "At 1.2\u20134.2s, the presenter holds a purple message board reading \u201cSend a free gift secretly.\u201d"
  },
  "2b78f05300fe7eb5c5ed71f77175ef5e4954fde3d64b305a8a0b9e43f22e37ee": {
   "answer": "yes",
@@ -123,9 +151,25 @@
   "answer": "yes",
   "seen": "The booklet cover reads \u201cPlatform Engineering for Financial Services.\u201d"
  },
+ "323e0717fdba2b9c30151a1f5193fb0658fd1980631ea4525ba5a996f0e22d77": {
+  "answer": "no",
+  "seen": "Headline mentions sorting shifts in a group chat, but no group-chat conversation is shown."
+ },
+ "324c6f6cee277ede26e18e2950d145436154eaed78aab342b83d1749cdb94905": {
+  "answer": "no",
+  "seen": "Frames show payment-link creation and a product preview, not a checkout capture."
+ },
  "325659baf658f7ec12fca2bb6d06e958a4dc9c314823bafe5e42653e71bf8efb": {
   "answer": "no",
   "seen": "The artwork shows a general API engineering guide and no \u201cfor Financial Services\u201d label."
+ },
+ "34ca18852c44480aa0f8144e39e1a54b0c56a2e4f139024f4fef0c3f561af4e8": {
+  "answer": "no",
+  "seen": "At 3.8\u20135.3s, the automation setup dialog and trigger fields are visible; generated notes are shown later."
+ },
+ "35e15cd48f5f34dd93b83503c45bb3d57a286581452a03556626d5f070830f54": {
+  "answer": "yes",
+  "seen": "At 21.1s, a purple title card reads \u201cStart selling in minutes with payment links.\u201d"
  },
  "3b3526bd13f7addff3b57893686fe87fdf79c21b600778d4e44d610b5ee6b7d3": {
   "answer": "yes",
@@ -155,13 +199,25 @@
   "answer": "no",
   "seen": "No store address is visible in the storefront artwork."
  },
+ "4f05b35aa6e0fdb4ef3b56913f103fb30b70a2427045332f8bc62a2d565ae18c": {
+  "answer": "no",
+  "seen": "A person holds a phone, but no app browsing or first-order visual is visible."
+ },
  "51f9ad7040c11c00bd7f0bd4f3584a4bf25278b2a4620b3174e016fab23fc85c": {
   "answer": "yes",
   "seen": "At 1.7s, the presenter is seated behind an open laptop."
  },
+ "529d03984c4cddef1f32a73528e4a0d57df9bd0d2d678a36185093094151fa85": {
+  "answer": "no",
+  "seen": "The artwork is a full gallery of multiple product images, beginning with several case colors and including a later dark-red in-hand frame."
+ },
  "53e1679e05b50e5b3135132bbb2949a8232ed075abb4db0c080674c4d9e2b8bd": {
   "answer": "no",
   "seen": "The artwork shows two models in clothing, with no visible early-access drop wording."
+ },
+ "5500f072577ef2969514d94c9bffc8c99ee0a1f26f4d82171e7e5cc675c98526": {
+  "answer": "no",
+  "seen": "The visible storefront artwork shows no other store address."
  },
  "56cca40d45963b2860ccb3b49b7e9c079479e840fa7f68f1524159b1fdb7527d": {
   "answer": "yes",
@@ -207,9 +263,17 @@
   "answer": "no",
   "seen": "At 0.4s, the wrapper clearly reads \u201cSalted Caramel Creme\u201d; it is legible in the opening second."
  },
+ "621ce779b99e2d0671e642fd004225387fe2a6ebdb91398661b08cafedebb7f4": {
+  "answer": "yes",
+  "seen": "The storefront photo with the Amul sign and parlour interior is visible."
+ },
  "6453bbd75c740a0f573c8fc552f47502406476c0f8474b7ba8602a4205c15845": {
   "answer": "no",
   "seen": "The front-and-back device render is dark black, not silver."
+ },
+ "647136cff04454aa94dbb96112363375906ed186be420ca7d77f5c351fb69e31": {
+  "answer": "no",
+  "seen": "The artwork lists a store address in Waluj, Sambhajinagar, not Panchvati, Nashik."
  },
  "64ca27157a5781e96cd63c0f198f94272ba385f0f8ceca266e2ddf4df26cd4cc": {
   "answer": "yes",
@@ -239,9 +303,17 @@
   "answer": "yes",
   "seen": "The dark-red phone case has a visible camera cutout with multiple camera lenses."
  },
+ "6e9f586b29e74027d41ffb8c8a507532454e6ae1bf065845a63bf57e79417761": {
+  "answer": "yes",
+  "seen": "A \u201cNew automation\u201d setup modal is visible at 3.8s and 5.3s."
+ },
  "727e1e7e105eb21a69e37d5108fa7dd0ea28dfff5ee77ee63bf2d64a74d67f1e": {
   "answer": "no",
   "seen": "The visible storefront and cleared area show no other store address."
+ },
+ "74c7da6d9114cad945bbba6d671a3e1c81f08d757ff8fc5470b8a4c0d8ee582a": {
+  "answer": "no",
+  "seen": "Artwork address says Sambhajinagar, Maharashtra 431136, not Panchavati, Nashik."
  },
  "754f34139e7b769c8a580a9c44a6093f5462fa25df2ca402b7f48b9c793402ce": {
   "answer": "yes",
@@ -267,6 +339,10 @@
   "answer": "yes",
   "seen": "At 8.3s, text reads \u201cstarting at $25/mo per line\u201d."
  },
+ "81b95ae09ff047bad485ba279a531e48fc09cf4d6954a50712b9a7e5e679b405": {
+  "answer": "yes",
+  "seen": "Caption mentions planning an AI factory, the NVIDIA DGX guide, and systems and infrastructure choices."
+ },
  "82f957ee2fc333a9070ce8942c9531d8da2a593d462a4055ed8b5d240f3582bf": {
   "answer": "yes",
   "seen": "At 6.6\u201310.3s, people are gathered around a table laden with food."
@@ -278,6 +354,14 @@
  "86c9cdac4c0b2fe9cdcd426fdd73c8a3896a0d740474c0a0a767f2e9a977381d": {
   "answer": "yes",
   "seen": "At 3.8s, an automation setup dialog is visible with trigger fields for frequency, time of day, and day of week."
+ },
+ "89fa5a2c926ffd6552dc50e2acdfe1bdd28cff9eaf7e16ada5d5d0a28164bb2b": {
+  "answer": "no",
+  "seen": "Artwork only introduces \u201cBattle Royale\u201d; it shows no first-session explainer."
+ },
+ "8b9647f881a27c371b4683f26bd49bfe9ae78f206145fc869248bea37c42bb26": {
+  "answer": "yes",
+  "seen": "The opening card shows several cases in different colors, including blue, red, beige, and black."
  },
  "8c5a2463baeb791df505b8c8e8fa1624beff1e71112d8ab3d2f291794ebd762e": {
   "answer": "yes",
@@ -303,6 +387,10 @@
   "answer": "no",
   "seen": "The image shows a woman handling hardware panels; no AI factory build or infrastructure guide message is visible."
  },
+ "924ca0ac624064bbe4cd8271ecdba25d253bd2e65eba3b4efd40c792e4bb8119": {
+  "answer": "no",
+  "seen": "The full image is visible; no content appears below the cleared top 76%."
+ },
  "92cafdf4b0cddf3e5f66ea6e11a35e63974c2c0c3afb28a93d41e1600fb50230": {
   "answer": "yes",
   "seen": "A glass-fronted Amul Parlour storefront is clearly shown."
@@ -323,6 +411,18 @@
   "answer": "yes",
   "seen": "A real hand holds a dark-red phone case with its camera cutout visible."
  },
+ "9b21af1bd5792986a4ec953ae3b5214cf94458e02a41b63164b9c812e1adb075": {
+  "answer": "yes",
+  "seen": "A physical sign above the booth reads \u201cPostal Service\u201d throughout the video."
+ },
+ "9d7f063f365357465e0309273bc8804c3c5f664f79ca7679ddae5969d888aa7a": {
+  "answer": "no",
+  "seen": "The checkout example and a payment-method list are not visible in the shown frames."
+ },
+ "9e1c256d419c8bb54ce9556fc4194ee320763eda87a798d463caa14316866340": {
+  "answer": "yes",
+  "seen": "The artwork displays a store address: Plot No. 29, Gutta No. 170, Mahaveer Nagar CIDCO, Waluj, Sambhajinagar."
+ },
  "9eb8f3c8190383ea98d0aa9197af75325455382775d9ca23dd2f164e3fe2815d": {
   "answer": "no",
   "seen": "At 14.5s the checkout screen is shown, but it does not display a visible payment-method list."
@@ -331,9 +431,21 @@
   "answer": "no",
   "seen": "A populated weekly shift schedule is visible at 6.6s and later; the prompt-only window is not the only content."
  },
+ "a4f52cb94c35364d682c1855071ade34a82b61149e1de732a805009765c0fa55": {
+  "answer": "no",
+  "seen": "At 8.5s a man appears; the footage shows people at a table, not a solo kitchen-counter sequence."
+ },
+ "a4f9fff52d06e2317e6017102b3f2c5996e833f80697cc34a8227c0dbbd9b348": {
+  "answer": "yes",
+  "seen": "Laptop visible in frames at 8.7s, 15.7s, and 22.6s."
+ },
  "a60c92b044644cfc27c4ce16717f11350199877dbb3a89d0e9bc636fed690d04": {
   "answer": "yes",
   "seen": "The artwork explicitly says \u201cAirPods Max 2\u201d above an image of over-ear headphones."
+ },
+ "a75459e2a787c917cdd4d57b585965527b2430328b6cf990f72c7b3e3eceb3ad": {
+  "answer": "yes",
+  "seen": "Blue Bose Sport Open Earbuds are shown worn on the model\u2019s ears."
  },
  "a7d03e260c41cccad0f05ba19426c638328b753fbd5bcbfd75df6291cb0ace51": {
   "answer": "yes",
@@ -346,6 +458,14 @@
  "aa53483b60a5fb1da6b0d7badd4898aca7222ac08499aa0315b1153d247fc5b2": {
   "answer": "no",
   "seen": "Commuters visibly hold the bars in the train scenes; the end card shows hands holding bars, not an isolated pack shot."
+ },
+ "ae9f3648e3fd121923d21eaf2af47a405989b503752d0cac44ef0983464d3494": {
+  "answer": "yes",
+  "seen": "The shoe shown is entirely black, including its upper, swoosh, and sole."
+ },
+ "aec2ca902a4630bce4dd16cc3c75dc3f3463ccba05c01fdae288acff752b5345": {
+  "answer": "no",
+  "seen": "The visible storefront signage shows Amul, not another store address."
  },
  "b0a5fd6da655ff1b91e4c52b30dfd3e67d4229b8b3fa930c68dddd2b59c08202": {
   "answer": "yes",
@@ -371,6 +491,10 @@
   "answer": "yes",
   "seen": "At 8.3\u201311.3s, \u201c$25/mo\u201d and \u201cfor 4 lines\u201d appear; four-line qualifier text is visible at 9.8\u201311.3s."
  },
+ "c4c10051c7c7225726ab080a15d316646a23199f54100ae2307395b1306b7f8d": {
+  "answer": "no",
+  "seen": "At 2.9\u201343.4s, product setup and dashboard screens appear, but no example checkout is shown."
+ },
  "c58fb6a558fa08946d7d94f661b9c391ee877ff5438068dffceaa55f3b4527e0": {
   "answer": "yes",
   "seen": "A single served CHAGEE cup is shown with a dark cocoa-topped cap."
@@ -378,6 +502,10 @@
  "c5c372d5a3d1c9f038c722bdd119bcf046987e28fefefd0ece24f5d6214cd149": {
   "answer": "yes",
   "seen": "Text says \u201cTrace changes by provider and model.\u201d"
+ },
+ "c688187c3c28dcef31705e3ab02d7b422b068b3a399c751cb4141ad58c29bd8d": {
+  "answer": "yes",
+  "seen": "At 3.8s, the automation setup dialog shows Trigger fields, including frequency, time of day, and day of week."
  },
  "c73cbe0ab8b11133623579b4d6b2ebe335eb841d37903a039344f040115c848b": {
   "answer": "yes",
@@ -427,6 +555,10 @@
   "answer": "no",
   "seen": "Frames show a delivery and separate shots of a woman and man in a kitchen, not a solo kitchen-counter sequence."
  },
+ "d2301802923c37338f4f9d8d3ee7dc7c072454923b492698e9339b5e89d860fe": {
+  "answer": "no",
+  "seen": "The artwork says \u201cIntroducing Battle Royale\u201d and shows DraftKings/NFL logos, but no first-app-session explainer."
+ },
  "d4c9ffdbef895e48a0cfa3029b1ebc223afd3c3ece6054d9331402b7d3b74bf8": {
   "answer": "no",
   "seen": "The artwork shows \u201cPlatform engineering tips for a growing API footprint,\u201d with no \u201cfor Financial Services\u201d label."
@@ -438,6 +570,10 @@
  "d9e7db28c06c1eeaaaa3a89120115918ff0c51d6581b5ce020c6a5ff1bb912c7": {
   "answer": "yes",
   "seen": "One served cup has a dark cocoa-topped cap; the other image is an ingredient inset."
+ },
+ "de1a242a933c124f25080c68b23c19c19b8b9bc6134e1ad622e3f467c4610627": {
+  "answer": "yes",
+  "seen": "An Amul Scooping Parlour storefront with the same visible interior and signage is shown."
  },
  "de9e9ec7ea6a17bb4e7c55af6c932e51cdcad38ac898c83c98fdc9f8d2bf7db5": {
   "answer": "yes",
@@ -491,17 +627,33 @@
   "answer": "yes",
   "seen": "The shoe has a light upper and a dark contrasting Swoosh."
  },
+ "f0e00e86932398e6353f08d79234faa3fb7fc32b4cad248fc17e880c0fb84929": {
+  "answer": "no",
+  "seen": "The pictured Nike shoe is all black."
+ },
  "f2018d1a2fd100da12a8ce08b485e504a39103a594dfb1ea721d11775961fdd0": {
   "answer": "yes",
   "seen": "A storefront with an Amul sign, awning, entrance, and shop interior."
+ },
+ "f21739105f4adae0444f637f9985a9713f7d035316e7ff31cb423a99a0bc6cfc": {
+  "answer": "yes",
+  "seen": "At 8.5s, a man and woman appear in a kitchen with food on the counter, indicating the family-table version."
  },
  "f2ff71c90ae213fa5ef7d1181a27722f0ccf4119a3768378844cd888f443501b": {
   "answer": "yes",
   "seen": "A \u201cNew automation\u201d setup modal is visible at 3.8s and 5.3s."
  },
+ "f34e0a26fbd6a281c12d31a97f56822e3670f7ea9a41e6cfb15160ffa2722d26": {
+  "answer": "yes",
+  "seen": "The artwork shows an address in Waluj Mahanagar, Sambhajinagar, Maharashtra."
+ },
  "f72d76d741ecffb2a03e36fca2480efc025c04f3b814c86962aefa32428b0459": {
   "answer": "no",
   "seen": "The artwork and guide cover show no \u201cfor Financial Services\u201d label."
+ },
+ "fbf5060e6231a71ef0226f483f1100571757b1e15da07b8aeff2dd4463402bd5": {
+  "answer": "yes",
+  "seen": "A person holds a dark-red phone case in hand in the third image."
  },
  "ff3984df868c2a6887e0e8b3837cb51aa3f9c729d142f5e6f78ca44cc2c797c6": {
   "answer": "yes",

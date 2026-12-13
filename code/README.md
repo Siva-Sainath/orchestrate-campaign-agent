@@ -55,6 +55,20 @@ It fails when the output contract breaks (header, row order, arrays only, whole 
 no key the samples do not use), when any money rule breaks, when a worked sample stops matching to the dollar, or
 when the picture-rule labels in `tests/golden/pictures.json` get worse. It lists every row whose allocation changed.
 
+## Three layers (kept apart)
+
+1. **Agent evaluator** (runtime, inside the loop): `agent/rulecheck.py`, `agent/checks.py`, `agent/recommender.py` and
+   the advisor model. It produces findings the agent must answer before a row is written. Used while the CSV is made.
+2. **Offline evaluator** (after a run, no model call where possible): `evaluation/` layers L0 to L6, `report.py`
+   (`evaluation.md`, `usage_report.md`), the gate `regress.py`, `picture_labels.py`, `audit.py`. It reads finished
+   files and never feeds answers into the agent.
+3. **Test suite** (code correctness, no model call): `tests/`, run by `./check`. `tests/test_layers_separate.py`
+   fails if runtime code (`agent/`, `core/`, `main.py`, `budget.py`) imports anything from `evaluation/`;
+   `tests/test_agent.py` fails if the agent reads the answer key.
+
+`evaluation/replay.py` imports one check from the agent (`in_cache`) to count contradictions offline: that direction
+(offline reads runtime) is allowed; the reverse is not.
+
 ## How the agent works
 
 1. **Date gate.** One gate (`agent/evidence.py`, `core/rules.py`) cuts every record at `as_of`: a report counts only if
@@ -64,8 +78,9 @@ when the picture-rule labels in `tests/golden/pictures.json` get worse. It lists
    limit note per ad and placement, and returns typed limits each with a quote copied from the text (a limit whose
    quote is not in the text is dropped): caps, block prices, exclusions, "the picture must / must not show X", the
    price terms of a proposed test, and what the request asks for.
-3. **Agent** (`AGENT_MODEL`, six typed tools in `agent/tools.py`): `get_evidence`, `resolve_reports`,
-   `read_creative`, `check_ab_validity`, `plan_allocation`, `submit_plan`. The model never types a dollar: money comes
+3. **Agent** (`AGENT_MODEL`, seven typed tools in `agent/tools.py`): `get_evidence`, `resolve_reports`,
+   `read_creative`, `read_peer` (another advertiser's ad as an idea or benchmark, never fundable; code computes how
+   its success event, dates, platforms and report windows differ from the client's), `check_ab_validity`, `plan_allocation`, `submit_plan`. The model never types a dollar: money comes
    from `plan_allocation`, an integer program (`agent/solver.py`), and metric values come from code.
 4. **Comparisons.** `check_ab_validity` returns each arm's delivery, placement, audience, day, spend, outcomes and
    second metric, plus a code verdict valid/invalid with reasons (pending or unpublished arm, different placement,
