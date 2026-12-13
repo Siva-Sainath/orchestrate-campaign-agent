@@ -55,6 +55,49 @@ It fails when the output contract breaks (header, row order, arrays only, whole 
 no key the samples do not use), when any money rule breaks, when a worked sample stops matching to the dollar, or
 when the picture-rule labels in `tests/golden/pictures.json` get worse. It lists every row whose allocation changed.
 
+## Run as a service (optional)
+
+`serve.py` puts the same agent behind HTTP, one request per call. It is not used to produce `output.csv`. It uses the
+standard library only, and every plan passes the same checks as `main.py` before it is returned.
+
+| Route | Token | Returns |
+|---|---|---|
+| `GET /healthz` | no | `{"status": "ok"}` while the process is up |
+| `GET /readyz` | no | 200 or 503, with each check by name: dataset readable, key set, spend left, traces writable. No values. |
+| `GET /metrics` | yes | Prometheus text: responses by status, plans by outcome, plan time, spend and its cap |
+| `POST /plan` | yes | `{"case_id": "case_52"}` returns `{"row": {...}}` |
+
+Protection, in the order a call meets it:
+
+1. Rate limit per client address: `SERVICE_PLANS_PER_MINUTE` (default 6) with a burst of `SERVICE_BURST` (default 3).
+   A refused call gets 429 and `Retry-After`. A wrong token uses up the limit too, so a token cannot be guessed fast.
+2. A shared token, `SERVICE_TOKEN`, at least 32 characters, compared in constant time. The server will not start
+   without one.
+3. A body over 1 KiB is refused unread. Only a case ID from the dataset is accepted, never free text.
+4. At most `SERVICE_WORKERS` plans run at once (default 2). Others get 503 and `Retry-After`.
+5. Spend has its own bucket, `service`, capped at $5 in `budget.py`. Past the cap a plan gets 503.
+6. A plan that breaks a rule is not returned (422). A failure returns 500 with no detail. The log holds the error
+   type only.
+
+Logs are one JSON line per request on stderr: time, method, route, status. Never a body or a header.
+
+Run it locally:
+
+    SERVICE_TOKEN=$(openssl rand -hex 24) uv run python serve.py
+
+Run it in a container. Build from `code/`. The dataset is mounted read-only, and the key comes from your own env
+file at run time. No secret is copied into the image.
+
+    docker build -t campaign-agent .
+    docker run --rm -p 127.0.0.1:8080:8080 --env-file .env -v "$PWD/../dataset:/data:ro" \
+        -v campaign-state:/state campaign-agent
+
+The image runs as a user without root rights, and its `HEALTHCHECK` calls `/healthz` every 30 seconds. The spend
+ledger and traces live on the `/state` volume, so a restart keeps the spend count.
+
+Not included: TLS (put the service behind a proxy that terminates it), per-user accounts, and a dashboard. Scrape
+`/metrics` with any Prometheus-compatible tool.
+
 ## Three layers (kept apart)
 
 1. **Agent evaluator** (runtime, inside the loop): `agent/rulecheck.py`, `agent/checks.py`, `agent/recommender.py` and

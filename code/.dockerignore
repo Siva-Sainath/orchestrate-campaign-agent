@@ -1,0 +1,15 @@
+# Only what serve.py needs. Never the key file, the ledger, traces, tests or the evaluator.
+.env
+.env.*
+**/.venv
+**/__pycache__
+**/.*_cache
+spend.jsonl
+spend.lock
+traces
+tests
+evaluation
+experiments
+memory/case_index.json
+memory/*.trace.jsonl
+*.zip

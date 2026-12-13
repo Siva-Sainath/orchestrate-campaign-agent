@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import fcntl
 import json
+import os
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -13,7 +14,8 @@ PER_MILLION = 1_000_000
 CHARS_PER_TOKEN = 3
 TOKENS_PER_IMAGE = 1500
 LONG_CONTEXT_TOKENS = 272_000
-LEDGER = Path(__file__).with_name("spend.jsonl")
+# SPEND_LEDGER moves the ledger onto a volume in the container, so a restart keeps the spend.
+LEDGER = Path(os.environ.get("SPEND_LEDGER") or Path(__file__).with_name("spend.jsonl"))
 
 
 @dataclass(frozen=True)
@@ -42,6 +44,7 @@ CAPS = {
     "bakeoff": Caps(40.0, 5.0),
     "run1": Caps(40.0, 40.0),
     "run2": Caps(40.0, 40.0),
+    "service": Caps(5.0, 5.0),  # serve.py: picked by hand, a day of light use
 }
 
 

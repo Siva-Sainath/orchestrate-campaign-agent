@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 @dataclass
 class Metrics:
     counts: Counter[tuple[str, str]] = field(default_factory=Counter)
-    seconds: Counter[str] = field(default_factory=Counter)
+    seconds: dict[str, float] = field(default_factory=dict)
     _lock: threading.Lock = field(default_factory=threading.Lock)
 
     def count(self, name: str, label: str = "") -> None:
@@ -19,7 +19,7 @@ class Metrics:
 
     def time(self, name: str, seconds: float) -> None:
         with self._lock:
-            self.seconds[name] += seconds
+            self.seconds[name] = self.seconds.get(name, 0.0) + seconds
             self.counts[f"{name}_count", ""] += 1
 
     def text(self, gauges: dict[str, float]) -> str:
