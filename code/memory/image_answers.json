@@ -39,6 +39,10 @@
   "answer": "yes",
   "seen": "Address text shows Mahaveer Nagar, CIDCO, Waluj, Sambhajinagar, Maharashtra 431136."
  },
+ "45a7dfcd14e65f0aca5fa8440dbead223ca6349093497dcfa145d5afb37686ce": {
+  "answer": "no",
+  "seen": "At 1.0s, only a prompt about sorting shifts in a group chat is shown; no original group-chat problem is visible before the build workflow."
+ },
  "4e46214225d2bf449f951a264a8e9e857c5afc1a9acaf9a8dc66fb0068d3493e": {
   "answer": "no",
   "seen": "No store address is visible in the storefront artwork."
@@ -50,6 +54,10 @@
  "5c1ec54d3c1a5fe3c7dbf37b24843fcff033e8e698d05411904e866305e5e0ec": {
   "answer": "no",
   "seen": "At 3.4s and 37.1s, women are running outdoors; the footage is not a fit-only side profile."
+ },
+ "5c91411c4f12507f7064f536cee9cd6c73c0bacd97638dbe20f6e39acae81694": {
+  "answer": "yes",
+  "seen": "Close-up of an Apple Watch Series 12 with its screen and band prominently shown."
  },
  "5d3583a9dad913788c6574f30fe59e3fc092ed613d852d3d91ce6ad890d6dad9": {
   "answer": "yes",
