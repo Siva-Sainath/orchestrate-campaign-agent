@@ -1,15 +1,63 @@
 {
+ "01f877a49677f9650b511f55ae220aa021eec0c7701ccfeb8f467a9ad0340ef6": {
+  "answer": "yes",
+  "seen": "A storefront photo of an Amul ice-cream parlour is visible in the upper part of the artwork."
+ },
+ "0691bc74c0787c8e562086f2edecc5c9745011155308462b3010597f154808d6": {
+  "answer": "no",
+  "seen": "The visible storefront shows branding and promotional text, but no other store address."
+ },
+ "192f5f2ee7918aa40cc0867607fb983b5d574a7349de81b749a65d8e17cd66c3": {
+  "answer": "no",
+  "seen": "Caption is visible, but no CTA appears in the cleared portion."
+ },
  "232f73fda36ec431c8f8aa6a67a75ca4ccaf6ae137c9d18b742437e36fe1d94a": {
   "answer": "yes",
   "seen": "The storefront photo is visibly cropped at the bottom, showing its upper portion."
+ },
+ "2395e603d26f8c4327677fcf20d3d95f09b06869a9039c900d9c9302d1c83847": {
+  "answer": "unclear",
+  "seen": "The cleared top portion shows only the start of the CTA; the full caption and CTA are not visible."
+ },
+ "2ba8293060bf228c6b4ca6099c4188c9fde8f45f4c56f1e66a1a99614e5a7e50": {
+  "answer": "yes",
+  "seen": "At 11.2s, the generated draft is visible with a \u201cHighlights\u201d section."
  },
  "3b3526bd13f7addff3b57893686fe87fdf79c21b600778d4e44d610b5ee6b7d3": {
   "answer": "yes",
   "seen": "Address text shows Mahaveer Nagar, CIDCO, Waluj, Sambhajinagar, Maharashtra 431136."
  },
+ "56cca40d45963b2860ccb3b49b7e9c079479e840fa7f68f1524159b1fdb7527d": {
+  "answer": "yes",
+  "seen": "Storefront photo is visible above the blue caption band."
+ },
  "6453bbd75c740a0f573c8fc552f47502406476c0f8474b7ba8602a4205c15845": {
   "answer": "no",
   "seen": "The front-and-back device render is dark black, not silver."
+ },
+ "69a77c295a6041477fcd1c8b7eee936189ba07868c0f2152bf923272ad58de2a": {
+  "answer": "no",
+  "seen": "No store address is visible in the cleared top 76%."
+ },
+ "6bf57b0ecea0e17e42e2ac5fc2db91e250f56e0c783db808b0b7e2fee1cb7cbe": {
+  "answer": "yes",
+  "seen": "A storefront photo is visible in the upper part of the artwork."
+ },
+ "6cb0969e85bf77fffaabbeaeed504a50f4071292dd60309a82d3240218f62e69": {
+  "answer": "yes",
+  "seen": "The storefront photo is visible in the upper portion of the artwork."
+ },
+ "727e1e7e105eb21a69e37d5108fa7dd0ea28dfff5ee77ee63bf2d64a74d67f1e": {
+  "answer": "no",
+  "seen": "The visible storefront and cleared area show no other store address."
+ },
+ "94e2bd1031e98421b490fdda7819de70330a1c75c640d3860b545bca899bc1d7": {
+  "answer": "unclear",
+  "seen": "The visible artwork has a storefront and promotional slogan, but no supplied Nashik caption or CTA is identifiable."
+ },
+ "a9b812c4158388f0666959b7dde8446504739bd082862ff95fffbae5e38e3056": {
+  "answer": "yes",
+  "seen": "A \u201cNew automation\u201d setup modal is visible at 3.8s and 5.3s."
  },
  "b56f65fd8369c53ff490b079f5b70ffac39fd0c2c018fec59023b94c9bad2ad2": {
   "answer": "yes",
@@ -22,6 +70,10 @@
  "c9f050cf5f72a2afc667c476a3e65463f5b120d52649e8255fb7aff7fd46ec89": {
   "answer": "yes",
   "seen": "A storefront photo is visible in the upper portion of the artwork."
+ },
+ "cc35de8dac3b13be2f1a89aa35db03c88f5e1e5d85f03f75d522025c173298c2": {
+  "answer": "yes",
+  "seen": "Storefront image is cut off at the blue banner beneath the chairs, showing its upper portion."
  },
  "e48f46500391bd78e2857a824ed060c288f2d98e9ee81cbbbca6f3806646def7": {
   "answer": "unclear",

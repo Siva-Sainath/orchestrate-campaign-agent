@@ -77,6 +77,8 @@ SYSTEM = (
     "applies to that ad in that scope only, and the bracket is not part of the quote. A rule about "
     "what the picture or video shows or must not show is must_show or must_not_show (never "
     "exclude), with subject set to a short noun phrase and, for other kinds, subject empty. "
+    "Only what the picture or video itself shows counts: a rule about the caption, call to "
+    "action, destination or price is not a picture rule, so do not record it. "
     "If the note says only the top part of the picture is cleared (for example the top 76% of "
     "its height), set cleared_top_fraction (0.76) on each such limit, else null. "
     "Also list asks: every thing the request asks the plan to do, from the allowed asks. If the "

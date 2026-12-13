@@ -108,7 +108,7 @@ def disputes_logged(box: Toolbox, plan: Submission) -> list[Finding]:
 
 
 def question_for(limit: FormLimit, note: str) -> str:
-    base = f"Note: {note}\nRule: {limit.quote}\n"
+    base = f"Note: {note}\nRule: {limit.quote}\nAnswer from the picture or video frames only.\n"
     if limit.kind == "must_not_show":
         return base + f"Does the artwork show: {limit.subject}? (yes means the rule is broken)"
     return base + f"Does the artwork show: {limit.subject}? (no means the rule is broken)"
