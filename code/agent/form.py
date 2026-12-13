@@ -11,14 +11,35 @@ import json
 from dataclasses import replace
 from typing import Any, Literal
 
+import flags
 from llm import Session
 from plan import TEXT, _array, _object
 from pydantic import BaseModel
 from settings import model
 
 Kind = Literal[
-    "shared_cap", "placement_cap", "block_price", "max_placements", "exclude", "value_per_outcome"
+    "shared_cap",
+    "placement_cap",
+    "block_price",
+    "max_placements",
+    "exclude",
+    "value_per_outcome",
+    "must_show",
+    "must_not_show",
 ]
+ASKS = (
+    "allocation",
+    "test_proposal",
+    "new_creative_brief",
+    "claim_check",
+    "display_requirement",
+    "peer_idea",
+    "pooled_ab_result",
+    "forecast",
+)
+# A rule that sits in a signed note or the brief cannot be waved away by the agent.
+UNDISPUTABLE_KINDS = ("exclude", "must_show", "must_not_show")
+UNDISPUTABLE_SOURCES = ("limit_note", "brief")
 Source = Literal["question", "brief", "limit_note"]
 LOWER_IS_STRICTER = ("shared_cap", "placement_cap", "max_placements", "value_per_outcome")
 KINDS = {
@@ -28,6 +49,18 @@ KINDS = {
     "max_placements": "how many placements may be bought at all (amount is the count)",
     "exclude": "placements the request rules out (amount null)",
     "value_per_outcome": "USD value the request states for one qualifying outcome of the ad",
+    "must_show": "what the artwork or video itself must show (subject = short noun phrase)",
+    "must_not_show": "what the artwork or video must not show (subject = short noun phrase)",
+}
+ASK_TEXT = {
+    "allocation": "which ads to fund and how much",
+    "test_proposal": "propose a test or follow-up comparison",
+    "new_creative_brief": "write a brief for a new creative",
+    "claim_check": "what can be claimed in the creative",
+    "display_requirement": "what must be displayed or shown",
+    "peer_idea": "use a peer ad for an idea or benchmark",
+    "pooled_ab_result": "report a completed comparison, pooled over deliveries if needed",
+    "forecast": "a forecast or projection",
 }
 WORDINGS = (
     "List every limit, price, value or exclusion that the texts below state in words.",
@@ -41,7 +74,13 @@ SYSTEM = (
     "records already carry as structured fields (placement caps and per-ad limits). Each rule "
     "needs a quote copied exactly from one text. Use only the ad and scope IDs listed. A limit "
     "note starts with the one ad and scope it is about, in brackets: a rule from that note "
-    "applies to that ad in that scope only, and the bracket is not part of the quote."
+    "applies to that ad in that scope only, and the bracket is not part of the quote. A rule about "
+    "what the picture or video shows or must not show is must_show or must_not_show (never "
+    "exclude), with subject set to a short noun phrase and, for other kinds, subject empty. "
+    "Also list asks: every thing the request asks the plan to do, from the allowed asks. If the "
+    "question gives prices for a test (media per arm, one-time fees, days to deliver or to report, "
+    "a date by which the result is needed), return one terms entry with a quote from the "
+    "question and null for every number it does not state; no terms entry otherwise."
 )
 LIMIT = _object(
     kind={"type": "string", "enum": list(KINDS)},
@@ -50,8 +89,23 @@ LIMIT = _object(
     scope_ids=_array(TEXT),
     source={"type": "string", "enum": ["question", "brief", "limit_note"]},
     quote=TEXT,
+    subject=TEXT,
 )
-SCHEMA = _object(limits=_array(LIMIT))
+NUMBER = {"type": ["number", "null"]}
+TERMS = _object(
+    quote=TEXT,
+    per_arm_usd=NUMBER,
+    arms=NUMBER,
+    one_time_fees_usd=NUMBER,
+    delivery_days=NUMBER,
+    reporting_days=NUMBER,
+    use_by_date=TEXT,
+)
+SCHEMA = _object(
+    limits=_array(LIMIT),
+    asks=_array({"type": "string", "enum": list(ASKS)}),
+    terms=_array(TERMS),
+)
 
 
 class FormLimit(BaseModel):
@@ -61,9 +115,16 @@ class FormLimit(BaseModel):
     scope_ids: list[str]
     source: Source
     quote: str
+    subject: str = ""
 
-    def key(self) -> tuple[str, tuple[str, ...], tuple[str, ...]]:
-        return self.kind, tuple(sorted(self.ad_ids)), tuple(sorted(self.scope_ids))
+    def key(self) -> tuple[str, tuple[str, ...], tuple[str, ...], str]:
+        return self.kind, tuple(sorted(self.ad_ids)), tuple(sorted(self.scope_ids)), self.subject
+
+    def disputable(self) -> bool:
+        """Code's rule: a note or brief exclusion or show-rule is never the agent's to dispute."""
+        if not flags.on("no_exclusion_disputes"):
+            return True
+        return not (self.source in UNDISPUTABLE_SOURCES and self.kind in UNDISPUTABLE_KINDS)
 
     def covers(self, ad: str, scope: str) -> bool:
         return (not self.ad_ids or ad in self.ad_ids) and (
@@ -71,14 +132,30 @@ class FormLimit(BaseModel):
         )
 
 
+class PriceTerms(BaseModel):
+    """Prices and timing a request states for a proposed test; every number is null if absent."""
+
+    quote: str
+    per_arm_usd: float | None
+    arms: float | None
+    one_time_fees_usd: float | None
+    delivery_days: float | None
+    reporting_days: float | None
+    use_by_date: str  # ISO date, or empty when the question gives no date for using the result
+
+
 class ConstraintForm(BaseModel):
     limits: list[FormLimit]
     notes: list[str] = []
+    asks: list[str] = []
+    terms: list[PriceTerms] = []
 
 
 def source_texts(records: dict[str, Any]) -> dict[str, str]:
+    wanted = "ad_limits_newest" if flags.on("newest_notes") else "ad_limits"
     notes = "\n".join(
-        f"[{x['ad_id']} at {x['scope_id']}] {x['reason']}" for x in records["ad_limits"]
+        f"[{x['ad_id']} at {x['scope_id']}] {x['reason']}"
+        for x in records.get(wanted, records["ad_limits"])
     )
     return {
         "question": records["request"]["question"],
@@ -100,11 +177,17 @@ def check_quotes(
             notes.append(f"dropped {limit.kind}: quote not found in {limit.source}")
         elif limit.kind == "exclude" and not limit.ad_ids + limit.scope_ids:
             notes.append("dropped exclude: it names no ad or scope, so it cannot mean all")
+        elif limit.kind.startswith("must") and not limit.subject.strip():
+            notes.append(f"dropped {limit.kind}: it names no subject")
         elif not set(limit.ad_ids + limit.scope_ids) <= known:
             notes.append(f"dropped {limit.kind}: names a record this case does not have")
         else:
             kept.append(limit)
-    return ConstraintForm(limits=kept, notes=notes), notes
+    seen = _squash(texts["question"])
+    terms = [t for t in form.terms if t.quote.strip() and _squash(t.quote) in seen]
+    if len(terms) < len(form.terms):
+        notes.append("dropped test terms: quote not found in the question")
+    return ConstraintForm(limits=kept, notes=notes, asks=form.asks, terms=terms), notes
 
 
 def merge(readings: list[ConstraintForm]) -> ConstraintForm:
@@ -128,7 +211,14 @@ def merge(readings: list[ConstraintForm]) -> ConstraintForm:
     counts = [len(r.limits) for r in readings]
     if len(set(counts)) > 1:
         notes.append(f"readings found {counts} limits; every limit either found is kept")
-    return ConstraintForm(limits=list(found.values()), notes=notes)
+    asks = sorted({a for r in readings for a in r.asks})
+    terms = next((r.terms for r in readings if r.terms), [])
+    return ConstraintForm(limits=list(found.values()), notes=notes, asks=asks, terms=terms)
+
+
+def _usable(limit: dict[str, Any]) -> bool:
+    """A new kind is read only while its flag is on."""
+    return flags.on("must_show_limit") or not str(limit["kind"]).startswith("must")
 
 
 def fill(session: Session, records: dict[str, Any]) -> ConstraintForm:
@@ -146,10 +236,12 @@ def fill(session: Session, records: dict[str, Any]) -> ConstraintForm:
     readings = []
     for turn, wording in enumerate(WORDINGS):
         prompt = (
-            f"{wording}\nRule kinds: {json.dumps(KINDS)}\nIDs: {json.dumps(listed)}\n"
+            f"{wording}\nRule kinds: {json.dumps(KINDS)}\n"
+            f"Allowed asks: {json.dumps(ASK_TEXT)}\nIDs: {json.dumps(listed)}\n"
             f"Texts: {json.dumps(texts)}"
         )
         raw = session.ask(f"form{turn}", prompt, SCHEMA)
+        raw = {**raw, "limits": [x for x in raw["limits"] if _usable(x)]}
         reading, _ = check_quotes(ConstraintForm.model_validate(raw), texts, known)
         readings.append(reading)
     form = merge(readings)

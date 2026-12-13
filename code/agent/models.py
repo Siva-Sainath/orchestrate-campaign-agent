@@ -124,11 +124,15 @@ class EvidenceRef(Strict):
 
 
 class Response(Strict):
-    """The agent's answer to one recommendation: adopted, or why not."""
+    """The agent's answer to one finding or recommendation.
+
+    adopted true = CHANGED (reason says the change); false = KEPT (cites must hold record IDs).
+    """
 
     recommendation_id: str
     adopted: bool
     reason: str
+    cites: list[str]
 
 
 class Submission(Strict):
@@ -143,19 +147,27 @@ class Submission(Strict):
 
 
 class Finding(Strict):
+    """What a check found. hard = blocks; performance = a better plan exists; advice = a note."""
+
     check_id: str
-    severity: Literal["hard", "soft", "critical"]
+    severity: Literal["hard", "performance", "advice"]
     location: str
     rule: str
     observed: str
     evidence_refs: list[str]
     tool_to_call: str | None
     fix_scope: str
+    finding_id: str = ""
+    rule_id: str = ""  # requirements_matrix id
+    row: str = ""  # "ad_71@scope_191" or "plan"
+    metric: str | None = None
+    value: str | None = None
+    fix: str = ""  # what would fix it
 
 
 class Recommendation(Strict):
     recommendation_id: str
-    kind: Literal["claim", "creative", "test", "other"]
+    kind: Literal["claim", "creative", "test", "allocation", "other"]
     advice: str
     cites: list[str]
 

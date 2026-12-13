@@ -10,9 +10,12 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
+import comparisons
 import creative_fields
+import flags
+import mediacheck
 from allot import options_and_groups, ranked, why_not
-from evidence import case_file, record_ids
+from evidence import case_file, record_ids, segment_stats
 from form import ConstraintForm, FormLimit
 from metrics import metric_rows
 from models import (
@@ -67,6 +70,9 @@ class Toolbox:
     allocations: dict[str, Allocation] = field(default_factory=dict)
     forms: dict[str, ConstraintForm] = field(default_factory=dict)
     submitted: Submission | None = None
+    media: Callable[[dict[str, Any], str], mediacheck.MediaVerdict] = field(
+        default=lambda ad, question: mediacheck.check(None, ad, question)
+    )
 
     def __post_init__(self) -> None:
         self.records = case_file(self.task.request, self.task.evidence, self.task.root)
@@ -161,7 +167,9 @@ class Toolbox:
                     {k: a[k] for k in ("ad_id", "ad_copy", "cta", "brand")}
                     for a in self.records["ads"]
                 ],
-                "ad_limits_in_effect": self.records["ad_limits"],
+                "ad_limits_in_effect": self.records[
+                    "ad_limits_newest" if flags.on("newest_notes") else "ad_limits"
+                ],
                 "upcoming_limits_not_binding_today": upcoming,
                 "limits_stated_in_words": [
                     {"stated_limit": i, **x.model_dump()} for i, x in enumerate(self.form.limits)
@@ -202,16 +210,27 @@ class Toolbox:
                 "seen": notes.get("seen", ""),
                 "heard": notes.get("heard", ""),
                 "fields": typed.model_dump() if typed else "could not inspect",
-                "video_segments": [
-                    s
-                    for s in self.records["video_segments"]
-                    if any(
-                        d["delivery_id"] == s["delivery_id"] and d["ad_id"] == ad["ad_id"]
-                        for d in self.records["deliveries"]
-                    )
-                ],
+                **self._segments(ad["ad_id"]),
             }
         )
+
+    def _segments(self, ad_id: str) -> dict[str, Any]:
+        mine = [
+            s
+            for s in self.records["video_segments"]
+            if any(
+                d["delivery_id"] == s["delivery_id"] and d["ad_id"] == ad_id
+                for d in self.records["deliveries"]
+            )
+        ]
+        if not flags.on("video_segments"):
+            return {"video_segments": mine}
+        return {
+            "video_segments": segment_stats(mine),
+            "segment_note": "retention = playbacks_at_end / playbacks_at_start and cta_click_rate"
+            " = cta_clicks / playbacks_at_start, computed by code; windows are seconds from the"
+            " start of the original video. Cite a segment_report_id or a timestamp.",
+        }
 
     def check_ab_validity(self, argument: ComparisonArgument) -> str:
         arms = [t for t in self.records["ab_tests"] if t["comparison_id"] == argument.comparison_id]
@@ -222,36 +241,7 @@ class Toolbox:
                 "use an id from get_evidence",
                 field="comparison_id",
             )
-        runs = {d["delivery_id"]: d for d in self.records["deliveries"]}
-        outcomes = {
-            r["delivery_id"]: r
-            for r in self.records["outcome_reports"]
-            if r["event"] == self.task.request["success_event"]
-        }
-        seconds = {
-            r["delivery_id"]: r
-            for r in self.records["secondary_reports"]
-            if r["metric"] == self.task.request["secondary_metric"]
-        }
-        detail = []
-        for arm in arms:
-            run = runs.get(arm["delivery_id"], {})
-            outcome = outcomes.get(arm["delivery_id"], {})
-            second = seconds.get(arm["delivery_id"], {})
-            detail.append(
-                {
-                    **arm,
-                    "ad_id": run.get("ad_id"),
-                    "scope_id": run.get("scope_id"),
-                    "delivery_date": run.get("delivery_date"),
-                    "spend_usd": run.get("spend_usd"),
-                    "confirmed_outcomes": outcome.get("count"),
-                    "outcome_report": outcome.get("report_id"),
-                    "second_numerator": second.get("numerator"),
-                    "second_denominator": second.get("denominator"),
-                    "second_report": second.get("report_id"),
-                }
-            )
+        detail = comparisons.arm_details(self.records, argument.comparison_id)
         ads = {d["ad_id"] for d in detail}
         return json.dumps(
             {
@@ -265,9 +255,18 @@ class Toolbox:
                 ),
                 "note": "Credit one element only if the arms differ in that element alone "
                 "and were randomized.",
+                **self._verdict(argument.comparison_id),
             },
             default=str,
         )
+
+    def _verdict(self, comparison_id: str) -> dict[str, Any]:
+        if not flags.on("comparison_rejects"):
+            return {}
+        total = sum(t["comparison_id"] == comparison_id for t in self.task.evidence.tests)
+        shown = sum(t["comparison_id"] == comparison_id for t in self.records["ab_tests"])
+        found = comparisons.verdict(self.records, total - shown, comparison_id)
+        return {"valid": found.valid, "invalid_because": list(found.reasons)}
 
     def plan_allocation(self, request: AllocationRequest) -> str:
         known = {(r.ad, r.scope) for r in ranked(self.task)}
@@ -286,6 +285,15 @@ class Toolbox:
                     "unknown_limit",
                     f"no stated limit {dispute.stated_limit}",
                     "use a stated_limit index from get_evidence",
+                    field="disputed",
+                )
+        for dispute in request.disputed:
+            if not stated[dispute.stated_limit].disputable():
+                return _error(
+                    "not_disputable",
+                    f"stated limit {dispute.stated_limit} comes from a signed note or the brief "
+                    "and is an exclusion or a rule about what the artwork shows",
+                    "leave that placement out or fund an ad that obeys it",
                     field="disputed",
                 )
         dropped = {d.stated_limit for d in request.disputed}

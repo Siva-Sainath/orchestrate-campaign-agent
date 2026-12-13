@@ -41,6 +41,10 @@ def cached() -> dict[str, Any]:
     return json.loads(CACHE.read_text()) if CACHE.exists() else {}
 
 
+def notes() -> dict[str, Any]:
+    return json.loads(NOTES.read_text()) if NOTES.exists() else {}
+
+
 def fields(ad_id: str) -> CreativeFields | None:
     found = cached().get(ad_id)
     return CreativeFields.model_validate(found["fields"]) if found else None

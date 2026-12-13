@@ -80,10 +80,14 @@ def fractions(raw: dict[str, Any]) -> list[str]:
     return ["money: every amount must be in whole dollars"]
 
 
-def verify(task: Task, form: ConstraintForm, raw: dict[str, Any]) -> list[str]:
-    """Every broken rule, or an empty list."""
-    plan = parse_plan(to_row(task.request["case_id"], raw))
+def verify_row(task: Task, form: ConstraintForm, row: dict[str, str]) -> list[str]:
+    """Every broken rule in a finished CSV row: money rules, second limit, stated limits."""
+    plan = parse_plan(row)
     funded = funded_cents(plan)
     results = task.evidence.results(task.request)
-    broken = check(task.case, plan) + unproven(task, funded, results) + stated(form, funded)
-    return fractions(raw) + broken
+    return check(task.case, plan) + unproven(task, funded, results) + stated(form, funded)
+
+
+def verify(task: Task, form: ConstraintForm, raw: dict[str, Any]) -> list[str]:
+    """Every broken rule, or an empty list."""
+    return fractions(raw) + verify_row(task, form, to_row(task.request["case_id"], raw))

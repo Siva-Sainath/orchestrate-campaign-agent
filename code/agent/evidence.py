@@ -4,9 +4,11 @@ from __future__ import annotations
 
 from collections import defaultdict
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 from typing import Any
 
+import flags
 from data import DATASET, table
 
 Row = dict[str, Any]
@@ -114,9 +116,14 @@ def case_file(request: dict[str, str], evidence: Evidence, root: Path = DATASET)
     ads = {r["ad_id"] for r in runs}
     scope_ids = {s["scope_id"] for s in scopes}
     brief = root / "campaign_briefs"
+    limits = [
+        x
+        for x in evidence.limits
+        if x["scope_id"] in scope_ids and max(x["reported_on"], x["effective_on"]) <= as_of
+    ]
     return {
         "request": {k: v for k, v in request.items() if v},
-        "brief": _brief(brief, request["campaign_id"]),
+        "brief": _brief(brief, request["campaign_id"], as_of),
         "scopes": scopes,
         "ads": [evidence.ads[a] for a in sorted(ads)],
         "results": [vars(r) for r in evidence.results(request)],
@@ -126,11 +133,8 @@ def case_file(request: dict[str, str], evidence: Evidence, root: Path = DATASET)
         "ab_tests": [
             t for t in evidence.tests if t["delivery_id"] in delivered and t["reported_on"] <= as_of
         ],
-        "ad_limits": [
-            x
-            for x in evidence.limits
-            if x["scope_id"] in scope_ids and max(x["reported_on"], x["effective_on"]) <= as_of
-        ],
+        "ad_limits": limits,
+        "ad_limits_newest": newest_notes(limits, as_of),
         "video_segments": [
             x
             for x in evidence.segments
@@ -148,13 +152,80 @@ def _published(rows: dict[str, list[Row]], delivered: set[str], as_of: str) -> l
     ]
 
 
-def _brief(folder: Path, campaign_id: str) -> str:
+def _after(line: str, as_of: str) -> bool:
+    """True when the line carries an ISO date later than the decision date."""
+    for token in line.split():
+        try:
+            if date.fromisoformat(token.strip(".,;:()[]*`'\"")) > date.fromisoformat(as_of):
+                return True
+        except ValueError:
+            continue
+    return False
+
+
+def _brief(folder: Path, campaign_id: str, as_of: str = "9999-12-31") -> str:
+    """The brief with every line dated after as_of dropped (no brief has one today; F12)."""
     marker = f"`{campaign_id}`"
     for path in sorted(folder.glob("*.md")):
         text = path.read_text(encoding="utf-8")
         if marker in text:
-            return text
+            if not flags.on("pending_and_as_of"):
+                return text
+            return "\n".join(x for x in text.splitlines() if not _after(x, as_of))
     return ""
+
+
+def newest_notes(limits: list[Row], as_of: str) -> list[Row]:
+    """The one note in effect per ad and placement: newest report, then newest effective date.
+
+    Same ordering as rules.current_limit, so the reader and the money rules read the same note.
+    """
+    best: dict[tuple[str, str], Row] = {}
+
+    def rank(x: Row) -> tuple[Any, ...]:
+        return (
+            x["reported_on"],
+            x["effective_on"],
+            x["remaining_capacity"] == 0,
+            -(x["max_spend_usd"] or 0),
+        )
+
+    for x in limits:
+        if max(x["reported_on"], x["effective_on"]) > as_of:
+            continue
+        key = (x["scope_id"], x["ad_id"])
+        if key not in best or rank(x) > rank(best[key]):
+            best[key] = x
+    return sorted(best.values(), key=lambda x: (x["scope_id"], x["ad_id"]))
+
+
+def segment_stats(segments: list[Row]) -> list[dict[str, Any]]:
+    """Per segment, computed here and never by a model (F13).
+
+    retention = playbacks_at_end / playbacks_at_start; cta_rate = cta_clicks / playbacks_at_start.
+    The window is in seconds from the start of the linked original video.
+    """
+    found = []
+    for x in sorted(segments, key=lambda x: (x["delivery_id"], x["segment_start_ms"])):
+        start, end = x["playbacks_at_start"], x["playbacks_at_end"]
+        clicks = x["cta_clicks"]
+        found.append(
+            {
+                "segment_report_id": x["segment_report_id"],
+                "delivery_id": x["delivery_id"],
+                "window_start_s": x["segment_start_ms"] / 1000,
+                "window_end_s": x["segment_end_ms"] / 1000,
+                "playbacks_at_start": start,
+                "playbacks_at_end": end,
+                "retention": round(end / start, 4) if start else None,
+                "cta_clicks": clicks,
+                "cta_click_rate": round(clicks / start, 4)
+                if start and clicks is not None
+                else None,
+                "reported_on": x["reported_on"],
+            }
+        )
+    return found
 
 
 def record_ids(records: dict[str, Any]) -> set[str]:

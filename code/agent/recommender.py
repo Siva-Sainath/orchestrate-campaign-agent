@@ -17,14 +17,23 @@ SYSTEM = (
     "the cited comparison does not support (for example an unrandomized or confounded test given "
     "credit, or a pending result called proven); a creative edit that is not tied to what the ad "
     "shows; an edit that risks the second limit; a proposed test missing what is compared, the "
-    "metric, the length or the spend. No recommendation if the plan is sound. grounding_score: "
-    "0-10, how well the creative advice and tests rest on the evidence. You never change money."
+    "metric, the length or the spend. Code findings are attached: say which matter most and what "
+    "creative or allocation change would fix them, with record IDs. No recommendation if the plan "
+    "is sound. grounding_score: 0-10, how well the creative advice and tests rest on the "
+    "evidence. You never change money."
 )
 
 
-def advise(session: Session, records: dict[str, Any], row: dict[str, str]) -> Advice:
+def advise(session: Session, records: dict[str, Any], draft: dict[str, Any]) -> Advice:
     session = replace(session, model=model("recommender"), effort="low", system=SYSTEM)
-    prompt = json.dumps({"records": records, "plan": row}, default=str)
+    prompt = json.dumps(
+        {
+            "records": records,
+            "plan": draft["plan"],
+            "code_findings": [f.model_dump() for f in draft["findings"]],
+        },
+        default=str,
+    )
     advice = Advice.model_validate(session.ask("recommender", prompt, tool_schema(Advice)))
     known = json.dumps(records, default=str)
     kept = [r for r in advice.recommendations if r.cites and all(c in known for c in r.cites)]

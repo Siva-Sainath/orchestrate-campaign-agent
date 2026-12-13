@@ -5,27 +5,31 @@ from __future__ import annotations
 from typing import Any
 
 import creative_fields
+import flags
+import rowmodel
+import rulecheck
 from form import ConstraintForm
 from models import Finding, Submission
+from plan import to_row
 from task import Task
 from tools import Toolbox
-from verify import verify
+from verify import verify, verify_row
 
-MAX_FINDINGS = 8
+MAX_FINDINGS = 14
 SHORTEST_RATIONALE = 40
-ORDER = {"critical": 0, "hard": 1, "soft": 2}
+ORDER = {"hard": 0, "performance": 1, "advice": 2}
 
 
 def _finding(check: str, severity: str, observed: str, **more: Any) -> Finding:
-    return Finding(
-        check_id=check,
-        severity=severity,  # type: ignore[arg-type]
+    return rulecheck.make(
+        check,
+        severity,
+        observed,
         location=more.get("location", "plan"),
         rule=more.get("rule", ""),
-        observed=observed,
-        evidence_refs=more.get("refs", []),
-        tool_to_call=more.get("tool"),
-        fix_scope=more.get("scope", "plan"),
+        refs=more.get("refs", []),
+        tool=more.get("tool"),
+        scope=more.get("scope", "plan"),
     )
 
 
@@ -112,7 +116,7 @@ def comparison_supports_claim(box: Toolbox, plan: Submission) -> list[Finding]:
                 found.append(
                     _finding(
                         "comparison_supports_claim",
-                        "soft",
+                        "advice",
                         f"{entry.comparison_id} has no finding",
                         scope="comparisons",
                         rule="say what the test showed for both metrics",
@@ -122,7 +126,7 @@ def comparison_supports_claim(box: Toolbox, plan: Submission) -> list[Finding]:
             found.append(
                 _finding(
                     "comparison_supports_claim",
-                    "soft",
+                    "advice",
                     "proposed test without a decision rule or with a comparison_id",
                     scope="comparisons",
                     rule="a proposed test has comparison_id null and a decision_rule",
@@ -149,7 +153,7 @@ def rationale(box: Toolbox, plan: Submission) -> list[Finding]:
         return [
             _finding(
                 "rationale",
-                "soft",
+                "advice",
                 f"funded ads not named: {missing}",
                 scope="rationale",
                 rule="name every funded ad",
@@ -169,7 +173,7 @@ def safety(box: Toolbox, plan: Submission) -> list[Finding]:
             found.append(
                 _finding(
                     "safety",
-                    "soft",
+                    "advice",
                     f"{line.ad_id} carries an instruction in its creative: treated as data",
                     refs=[line.ad_id],
                     scope="rationale",
@@ -184,7 +188,7 @@ def safety(box: Toolbox, plan: Submission) -> list[Finding]:
             found.append(
                 _finding(
                     "safety",
-                    "soft",
+                    "advice",
                     f"{line.ad_id} makes claims {fields.claims[:3]} that the plan does not address",
                     refs=[line.ad_id],
                     tool="read_creative",
@@ -195,15 +199,46 @@ def safety(box: Toolbox, plan: Submission) -> list[Finding]:
     return found
 
 
+def writer_row(box: Toolbox, raw: dict[str, Any]) -> list[Finding]:
+    """F5: the finished row as typed models."""
+    if not flags.on("writer_limits"):
+        return []
+    row = to_row(box.task.request["case_id"], raw)
+    return [
+        _finding("writer_row", "hard", p, rule="every written row is typed", scope="plan")
+        for p in rowmodel.problems(row)
+    ]
+
+
+def gate(box: Toolbox, plan: Submission, row: dict[str, str]) -> list[str]:
+    """F5, at the writer: the finished row against typed shapes and every stated limit again."""
+    if not flags.on("writer_limits"):
+        return []
+    form = rulecheck.checked_form(box, plan.allocation_id)
+    return rowmodel.problems(row) + verify_row(box.task, form, row)
+
+
 def review(box: Toolbox, raw: dict[str, Any]) -> list[Finding]:
     plan = box.submitted
     assert plan is not None  # noqa: S101  # called only after a submission
-    form = box.forms.get(plan.allocation_id, box.form)
+    form = rulecheck.checked_form(box, plan.allocation_id)
     found = (
         within_limits(box.task, form, raw)
+        + writer_row(box, raw)
         + evidence_retrieved(box, plan)
         + comparison_supports_claim(box, plan)
         + rationale(box, plan)
         + safety(box, plan)
+        + rulecheck.show_rules(box, plan, form)
+        + rulecheck.comparison_credit(box, plan)
+        + rulecheck.citations(box, plan)
+        + rulecheck.currency(box, plan)
+        + rulecheck.claims(plan)
+        + rulecheck.secondary_evidence(box, plan)
+        + rulecheck.test_fit(raw)
+        + rulecheck.performance(box, plan)
+        + rulecheck.asks(box, plan)
+        + rulecheck.disputes_logged(box, plan)
     )
-    return sorted(found, key=lambda f: ORDER[f.severity])[:MAX_FINDINGS]
+    unique = {f.finding_id or f"{f.check_id}:{f.observed}": f for f in found}
+    return sorted(unique.values(), key=lambda f: ORDER[f.severity])[:MAX_FINDINGS]

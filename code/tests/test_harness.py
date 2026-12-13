@@ -29,12 +29,22 @@ def call(name: str, arguments: dict[str, Any]) -> Any:
     )
 
 
+def second_reports() -> list[dict[str, str]]:
+    """The secondary report ids behind every result, so the plan cites its second metric."""
+    ids = {s for r in task().evidence.results(task().request) for s in r.sources}
+    return [
+        {"source_id": s, "detail": "second metric"}
+        for s in sorted(ids)
+        if s.startswith("secondary")
+    ]
+
+
 def submission(rationale: str, allocation: str = "alloc_1") -> dict[str, Any]:
     return {
         "allocation_id": allocation,
         "creative_recommendations": [],
         "comparisons": [],
-        "evidence": [],
+        "evidence": second_reports(),
         "rationale": rationale,
         "responses": [],
     }
