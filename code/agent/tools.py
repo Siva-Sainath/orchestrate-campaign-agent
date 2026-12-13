@@ -17,7 +17,7 @@ import mediacheck
 from allot import options_and_groups, ranked, why_not
 from evidence import case_file, peer_file, record_ids, segment_stats
 from form import ConstraintForm, FormLimit
-from metrics import metric_rows
+from metrics import metric_rows, projection
 from models import (
     AdArgument,
     Allocation,
@@ -27,6 +27,7 @@ from models import (
     LeftOut,
     NoArguments,
     PeerArgument,
+    ProjectArgument,
     Strict,
     Submission,
     ToolError,
@@ -71,6 +72,7 @@ class Toolbox:
     allocations: dict[str, Allocation] = field(default_factory=dict)
     forms: dict[str, ConstraintForm] = field(default_factory=dict)
     submitted: Submission | None = None
+    projected: set[tuple[str, str]] = field(default_factory=set)
     media: Callable[[dict[str, Any], mediacheck.Ask], mediacheck.MediaVerdict] = field(
         default=lambda ad, ask: mediacheck.check(None, ad, ask)
     )
@@ -107,6 +109,15 @@ class Toolbox:
                 "never fundable. You judge whether the peer result is a fair benchmark.",
                 PeerArgument,
                 self.read_peer,
+            ),
+            "project_outcomes": (
+                "Only when the request asks you to forecast or project outcomes from a price and "
+                "history: computes, for one ad in one placement, the price (a stated block price, "
+                "else the whole budget), whole projected outcomes (price x historical outcomes per "
+                "historical ad dollar, rounded down) and the projected primary value. Call it for "
+                "each candidate; the metric rows then carry these values with status projected.",
+                ProjectArgument,
+                self.project_outcomes,
             ),
             "check_ab_validity": (
                 "Facts about one completed comparison: arms, deliveries, placements, how subjects "
@@ -190,7 +201,7 @@ class Toolbox:
         )
 
     def resolve_reports(self, _: NoArguments) -> str:
-        rows = metric_rows(self.task, self.form)
+        rows = metric_rows(self.task, self.form, self.projected)
         reasons = {(r.ad, r.scope): why_not(self.task, self.form, r) for r in ranked(self.task)}
         for row in rows:
             key = (row["ad_variant_id"], row["scope"]["scope_id"])
@@ -241,6 +252,25 @@ class Toolbox:
             " = cta_clicks / playbacks_at_start, computed by code; windows are seconds from the"
             " start of the original video. Cite a segment_report_id or a timestamp.",
         }
+
+    def project_outcomes(self, argument: ProjectArgument) -> str:
+        found = next(
+            (
+                r
+                for r in self.task.evidence.results(self.task.request)
+                if (r.ad, r.scope) == (argument.ad_id, argument.scope_id)
+            ),
+            None,
+        )
+        forecast = projection(self.task, self.form, found) if found else None
+        if forecast is None:
+            return _error(
+                "no_projection",
+                f"{argument.ad_id} in {argument.scope_id} has no settled history to project from",
+                "use an eligible ad and placement with confirmed outcomes and spend",
+            )
+        self.projected.add((argument.ad_id, argument.scope_id))
+        return json.dumps({"ad_id": argument.ad_id, "scope_id": argument.scope_id, **forecast})
 
     def read_peer(self, argument: PeerArgument) -> str:
         found = peer_file(self.task.request, self.task.evidence, argument.brand)

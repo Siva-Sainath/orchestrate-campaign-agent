@@ -42,6 +42,11 @@ class AdArgument(Strict):
     ad_id: str
 
 
+class ProjectArgument(Strict):
+    ad_id: str
+    scope_id: str
+
+
 class PeerArgument(Strict):
     brand: str
 

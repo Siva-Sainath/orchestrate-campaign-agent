@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from fractions import Fraction
+from math import floor
 from typing import Any
 
 from evidence import Result
@@ -43,26 +45,64 @@ def primary_value(task: Task, form: ConstraintForm, result: Result) -> float | N
     return result.outcomes * (value - incentive) - result.spend
 
 
+def projection(task: Task, form: ConstraintForm, result: Result) -> dict[str, Any] | None:
+    """A forecast computed by code: the price (a stated block price, else the whole budget) times
+    historical outcomes per historical ad dollar, rounded down to whole outcomes (F16). None when
+    the history has no spend or no settled outcomes."""
+    if not result.outcomes or not result.spend:
+        return None
+    prices = [
+        x.amount
+        for x in form.limits
+        if x.kind == "block_price" and x.amount is not None and x.covers(result.ad, result.scope)
+    ]
+    price = float(floor(min(prices))) if prices else float(task.request["budget_usd"])
+    count = floor(Fraction(str(price)) * result.outcomes / Fraction(str(result.spend)))
+    objective = task.request["objective"]
+    if objective == "net_value":
+        value = stated_values(form).get(result.ad, float(task.request["outcome_value_usd"] or 0))
+        incentive = float(task.request["incentive_cost_usd"] or 0)
+        primary: float | None = count * (value - incentive) - price
+    elif objective == "cost_per_outcome":
+        primary = price / count if count else None
+    else:
+        primary = float(count)
+    return {"price_usd": price, "projected_outcomes": count, "primary_value": _round(primary)}
+
+
 def _status(value: Any) -> str:
     return "pending" if value is None else "confirmed"
 
 
-def metric_rows(task: Task, form: ConstraintForm) -> list[dict[str, Any]]:
+def metric_rows(
+    task: Task, form: ConstraintForm, projected: set[tuple[str, str]] | None = None
+) -> list[dict[str, Any]]:
+    """`projected` names the ad and placement pairs the agent judged to be a forecast request:
+    their primary value comes from `projection` and carries status projected."""
     request = task.request
     rows = []
     for result in task.evidence.results(request):
         primary = primary_value(task, form, result)
+        forecast = (
+            projection(task, form, result)
+            if projected and (result.ad, result.scope) in projected
+            else None
+        )
         rows.append(
             {
                 "ad_variant_id": result.ad,
                 "scope": {"scope_id": result.scope},
-                "spend_usd": _round(result.spend),
-                "qualifying_outcomes": result.outcomes,
+                "spend_usd": _round(forecast["price_usd"]) if forecast else _round(result.spend),
+                "qualifying_outcomes": forecast["projected_outcomes"]
+                if forecast
+                else result.outcomes,
                 "primary": {
                     "name": request["objective"],
-                    "value": _round(primary),
+                    "value": forecast["primary_value"] if forecast else _round(primary),
                     "unit": UNITS[request["objective"]],
-                    "status": "pending"
+                    "status": "projected"
+                    if forecast
+                    else "pending"
                     if result.outcomes is None
                     else ("unavailable" if primary is None else "confirmed"),
                 },

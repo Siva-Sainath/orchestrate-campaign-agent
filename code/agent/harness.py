@@ -142,7 +142,7 @@ def assemble(task: Task, form: ConstraintForm, box: Toolbox) -> dict[str, Any]:
 
 
 def _metrics(task: Task, form: ConstraintForm, box: Toolbox) -> list[dict[str, Any]]:
-    rows = metric_rows(task, form)
+    rows = metric_rows(task, form, box.projected)
     plan = box.submitted
     if not flags.on("metric_rows") or plan is None:
         return rows

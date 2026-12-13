@@ -116,7 +116,8 @@ def metrics_agree(task: Task, form: ConstraintForm, row: dict[str, str]) -> floa
             {
                 **said[r.ad, r.scope],
                 "want": computed_primary(task, r, values),
-                "projected": any(x.covers(r.ad, r.scope) for x in blocks),
+                "projected": any(x.covers(r.ad, r.scope) for x in blocks)
+                or said[r.ad, r.scope]["primary"]["status"] == "projected",
             },
         )
         if (r.ad, r.scope) in said
