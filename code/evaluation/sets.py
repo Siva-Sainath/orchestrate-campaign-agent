@@ -1,5 +1,7 @@
 """Build the test sets T, H, S, M and P from data fields only, with a fixed seed.
 
+Evidence tool for the interview and the project report: not used to produce output.csv.
+
 python3 evaluation/sets.py [--reword]     writes synthetic_data/sets/ (and, with --reword, one
                                           model call per reworded question)
 """

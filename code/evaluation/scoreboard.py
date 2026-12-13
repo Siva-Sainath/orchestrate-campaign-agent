@@ -1,5 +1,7 @@
 """Score one run and record score, grounding, cost, speed and failures together.
 
+Evidence tool for the interview and the project report: not used to produce output.csv.
+
 python3 evaluation/scoreboard.py PLANS.csv "label"
 """
 

@@ -1,5 +1,7 @@
 """Count contradictions in a finished run (T10): run-1 rows through the new checks, or run 2.
 
+Evidence tool for the interview and the project report: not used to produce output.csv.
+
 python3 evaluation/replay.py RUN.csv RUN.trace.jsonl [--requests ../dataset/marketing_requests.csv]
 
 Each count is a number of cases, listed with three example case_ids. Nothing here calls a model.

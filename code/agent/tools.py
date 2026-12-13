@@ -28,7 +28,6 @@ from models import (
     NoArguments,
     PeerArgument,
     ProjectArgument,
-    Strict,
     Submission,
     ToolError,
     tool_schema,
@@ -426,7 +425,3 @@ class Toolbox:
             )
         self.submitted = submission
         return json.dumps({"status": "received", "note": "the evaluator will check it"})
-
-
-class Done(Strict):
-    """Marker type: never sent to a model."""

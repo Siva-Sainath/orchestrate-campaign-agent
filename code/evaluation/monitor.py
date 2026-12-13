@@ -1,5 +1,7 @@
 """Fit monitor: is a design getting better on the tuning cases only?
 
+Evidence tool for the interview and the project report: not used to produce output.csv.
+
 python3 evaluation/monitor.py ARCH     reads synthetic_data/eval/ARCH_{T,S,M,H}.summary.json
 """
 

@@ -1,5 +1,7 @@
 """Does the solver reproduce the worked allocations on the development samples?
 
+Evidence tool for the interview and the project report: not used to produce output.csv.
+
 python3 evaluation/solver_check.py     reads stated limits once per case (cached), then solves
 """
 

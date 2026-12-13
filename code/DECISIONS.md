@@ -3,7 +3,7 @@
 How the solution works, every change in order with what it did to the numbers, and the decisions behind it.
 Mistakes and evaluator gaps: see the vault note "Orchestrate mistakes and evaluator gaps".
 
-## 1. The flow today
+## 1. The flow today (the shipped path; sections 2 to 8 are history, kept as the decision record)
 
 ```
 requests CSV ─► agent/run.py ─► agent/evidence.py case_file()   one as_of gate for every read
@@ -12,16 +12,18 @@ requests CSV ─► agent/run.py ─► agent/evidence.py case_file()   one as_o
               agent/form.py          two model readings of the stated limits, stricter value kept
                      │
                      ▼
-              one design:            A1 freehand.py   one agent, bash tool, Docker, case files only
-                                     A2 pipeline.py   analyst (SQL) ─► vision ─► planner ─► critic
-                                     A3 graph.py      state graph over one case in Neo4j
-                     │
+              agent/harness.py       agent (agent/tools.py: get_evidence, resolve_reports, read_creative,
+                     │               read_peer, project_outcomes, check_ab_validity, plan_allocation,
+                     │               submit_plan) ◄─ findings from agent/rulecheck.py + agent/checks.py
+                     │               + advisor (agent/recommender.py), at most AGENT_MAX_ROUNDS = 2 rounds
                      ▼
-              agent/verify.py        rules, proof of the second limit, stated limits
-                     │  breaks: one repair turn; still broken: "Not decided", $0, reasons in rationale
+              agent/verify.py        rules, proof of the second limit, stated limits, writer gate
+                     │  a case that cannot pass is reported and the CSV is not written (no fallback row)
                      ▼
-              output.csv row + trace ─► evaluation/evaluate.py ─► layers L0..L6 ─► Langfuse
+              output.csv row + trace ─► evaluation/report.py, evaluation/regress.py (offline, after the run)
 ```
+
+The three layers (agent evaluator, offline evaluator, test suite) are described in README.md.
 
 Evaluator layers (evaluation/layers): L0 contract, L1 worked samples, L2 verifiable on any case, L3
 relations (M and P sets), L4 model judge, L5 creative backtest, L6 planning trajectory. Test sets
@@ -151,7 +153,7 @@ several placements, 17 leave money). Agrees with Freehand on 23 of 24 tonight; o
 worked answer. Held-out samples not looked at. Caveats: it depends on the same model reading of stated limits, and
 request gates such as a minimum outcome count are not modelled.
 
-Public fork created at the user request: github.com/Siva-Sainath/orchestrate-campaign-agent.
+Public fork created at the user request.
 
 ## 7. 2026-12-13 02:55 IST: design locked
 
@@ -183,15 +185,15 @@ limit after reading later signed approvals or the creative. Samples rerun with d
 (was 96.2 / 95.1 without), so disputes are kept pending the user's review. output.csv sha256
 0971e07d2cd2f8d711ff531d197298ffeaf7d48ffe16dfa8d7e2d0628ed7d53a. Not committed to git (public fork), not submitted.
 
-## 9. 2026-12-13 07:20-: v6 engineering block (executing engineer, decisions for Siva to confirm)
+## 9. 2026-12-13 07:20-: v6 engineering block (executing engineer, decisions for the user to confirm)
 
 | ID | Decision | Evidence | Who |
 |---|---|---|---|
 | D-27 | Reader sees only the newest note per ad and placement (siblings in the same placement are included by construction); money rules already used the same note | case_236 note 625 replaced by 626; 142 of 500 cases had a superseded note in effect | Claude, to confirm |
-| D-28 | A limit from a note or the brief that is an exclusion or a must/must-not-show rule cannot be disputed (tool error); other disputes stay allowed and each is logged as an advice finding | tools.py had no source check; 8 note-excluded placements funded in run 1 | brief from Siva |
-| D-29 | Show-rules are judged on the picture: one yes/no/unclear question per (media file, question, crop), cached; only a clear break blocks. Where a note clears only a top fraction (case_52, case_457: top 76%) the question is asked on that crop. My label: funding the ad is allowed if the plan says to serve only the cleared crop; the full image shows another store address in its bottom 14% (viewed) | image of ad_71 viewed by me | Claude, show Siva |
-| D-30 | Test fields (cost, budget left, fits_budget, fits_deadline) are computed by code from prices the reader finds; unknown cost means all null. fits_deadline needs a date stated in the question and both day counts; decision_deadline is never used | no sample sets fits_deadline | brief from Siva |
-| D-31 | F14 (metric rows only for pairs that affect the decision) ships OFF: the 37 worked samples list every result (270 of 270) and limit_verdicts fell from 25/25 to 3/25 with it on | evaluate score on samples | Claude, safer option, Siva to decide |
+| D-28 | A limit from a note or the brief that is an exclusion or a must/must-not-show rule cannot be disputed (tool error); other disputes stay allowed and each is logged as an advice finding | tools.py had no source check; 8 note-excluded placements funded in run 1 | brief from the user |
+| D-29 | Show-rules are judged on the picture: one yes/no/unclear question per (media file, question, crop), cached; only a clear break blocks. Where a note clears only a top fraction (case_52, case_457: top 76%) the question is asked on that crop. My label: funding the ad is allowed if the plan says to serve only the cleared crop; the full image shows another store address in its bottom 14% (viewed) | image of ad_71 viewed by me | Claude, show the user |
+| D-30 | Test fields (cost, budget left, fits_budget, fits_deadline) are computed by code from prices the reader finds; unknown cost means all null. fits_deadline needs a date stated in the question and both day counts; decision_deadline is never used | no sample sets fits_deadline | brief from the user |
+| D-31 | F14 (metric rows only for pairs that affect the decision) ships OFF: the 37 worked samples list every result (270 of 270) and limit_verdicts fell from 25/25 to 3/25 with it on | evaluate score on samples | Claude, safer option, the user to decide |
 | D-32 | partial_window is not produced: no sample uses it; window_days differs by campaign | samples statuses: confirmed/pending only | Claude |
 | D-33 | "Cited text not in the cache" is advice, not a block: 225 of 500 run-1 references paraphrase the picture | replay.py | Claude |
-| D-34 | Loop is two rounds; an earlier hard or performance finding that still holds must be answered (CHANGED, or KEPT with a record id); a KEEP without a record id is a hard finding for that round | brief L4 | brief from Siva |
+| D-34 | Loop is two rounds; an earlier hard or performance finding that still holds must be answered (CHANGED, or KEPT with a record id); a KEEP without a record id is a hard finding for that round | brief L4 | brief from the user |

@@ -1,5 +1,7 @@
 """Paid self-test of L4: corrupted answers must score lower and order must not decide.
 
+Evidence tool for the interview and the project report: not used to produce output.csv.
+
 python3 evaluation/selftest_judge.py [CASES]
 """
 

@@ -1,4 +1,7 @@
-"""Which kinds of question do the scored requests ask that the samples never show?"""
+"""Which kinds of question do the scored requests ask that the samples never show?
+
+Evidence tool for the interview and the project report: not used to produce output.csv.
+"""
 
 from __future__ import annotations
 

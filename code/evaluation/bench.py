@@ -1,5 +1,7 @@
 """One score out of 100 for any set of plans, against the worked samples.
 
+Evidence tool for the interview and the project report: not used to produce output.csv.
+
   python3 evaluation/bench.py PLANS.csv [--holdout "reason"]
 
 Creative advice and the written rationale are not scored yet.

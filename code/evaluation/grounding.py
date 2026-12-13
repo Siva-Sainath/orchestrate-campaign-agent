@@ -1,4 +1,7 @@
-"""Hallucination check: do the IDs and numbers in a plan's prose exist in the records?"""
+"""Hallucination check: do the IDs and numbers in a plan's prose exist in the records?
+
+Evidence tool for the interview and the project report: not used to produce output.csv.
+"""
 
 from __future__ import annotations
 

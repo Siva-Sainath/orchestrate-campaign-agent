@@ -1,4 +1,7 @@
-"""Deliberately broken copies of a good plan, for testing the evaluator itself."""
+"""Deliberately broken copies of a good plan, for testing the evaluator itself.
+
+Evidence tool for the interview and the project report: not used to produce output.csv.
+"""
 
 from __future__ import annotations
 

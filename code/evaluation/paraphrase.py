@@ -1,4 +1,7 @@
-"""Compare models at rewording client questions without losing facts."""
+"""Compare models at rewording client questions without losing facts.
+
+Evidence tool for the interview and the project report: not used to produce output.csv.
+"""
 
 from __future__ import annotations
 

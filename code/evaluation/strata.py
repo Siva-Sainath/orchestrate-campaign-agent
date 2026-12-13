@@ -1,4 +1,7 @@
-"""The hard patterns in the data. Every test is on a data field, never on wording."""
+"""The hard patterns in the data. Every test is on a data field, never on wording.
+
+Evidence tool for the interview and the project report: not used to produce output.csv.
+"""
 
 from __future__ import annotations
 

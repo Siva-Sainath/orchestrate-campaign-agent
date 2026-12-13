@@ -1,5 +1,7 @@
 """Free ablation on run 1: how many of the 500 each fix would have flagged (Block 5).
 
+Evidence tool for the interview and the project report: not used to produce output.csv.
+
 python3 evaluation/ablation.py RUN1.csv RUN1.trace.jsonl
 
 A fix that changes what the model does cannot be replayed without a paid call, so the table says

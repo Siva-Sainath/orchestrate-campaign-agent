@@ -1,5 +1,5 @@
 {
-  "about": "Picture-rule labels from a by-eye review of the creative against the rule in force at as_of (13 Dec 2026, 10:50 IST). Reviewer: Claude; needs Siva's confirmation. fundable = the ad visibly meets the rule; blocked = it visibly breaks it. Unclear cases are left out.",
+  "about": "Picture-rule labels from a by-eye review of the creative against the rule in force at as_of (13 Dec 2026, 10:50 IST). Reviewer: Claude; needs the user's confirmation. fundable = the ad visibly meets the rule; blocked = it visibly breaks it. Unclear cases are left out.",
   "cases": {
     "case_303": {"fundable": ["ad_33"], "blocked": ["ad_34"]},
     "case_588": {"fundable": ["ad_218"], "blocked": ["ad_219"]},

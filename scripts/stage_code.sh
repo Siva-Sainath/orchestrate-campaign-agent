@@ -23,9 +23,19 @@ mkdir -p "$STAGE/evaluation" "$STAGE/traces"
 cp code/evaluation/evaluation.md code/evaluation/usage_report.md "$STAGE/evaluation/"
 cp code/traces/*.jsonl "$STAGE/traces/"
 
-# Refuse to build if anything key-shaped, an email or the home path is in the stage.
-if grep -rIlE 'sk-[A-Za-z0-9_-]{20,}|sk-lf-|pk-lf-|BEGIN [A-Z ]*PRIVATE KEY|[A-Za-z0-9._%+-]+@gmail\.com|/Users/[a-z]+' "$STAGE"; then
-	echo "stage holds a secret, email or home path: not zipping" >&2
+# Refuse to build if anything key-shaped, an email address, the home path or the git user's name is in the stage.
+NAME=$(git config user.name || true)
+if grep -rIlE 'sk-[A-Za-z0-9_-]{20,}|sk-lf-|pk-lf-|BEGIN [A-Z ]*PRIVATE KEY|/Users/[A-Za-z]+' "$STAGE"; then
+	echo "stage holds a secret or a home path: not zipping" >&2
+	exit 1
+fi
+# An email-shaped string other than the placeholder used by the report test.
+if grep -rIhoE '[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z.]+' "$STAGE" | grep -v -e '^me@example\.com$' | grep -q .; then
+	echo "stage holds an email address: not zipping" >&2
+	exit 1
+fi
+if [ -n "$NAME" ] && grep -rIlF -e "$NAME" -e "$(printf %s "$NAME" | tr ' ' '-')" "$STAGE"; then
+	echo "stage holds the git user name: not zipping" >&2
 	exit 1
 fi
 

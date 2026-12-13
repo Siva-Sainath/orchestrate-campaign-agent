@@ -1,4 +1,7 @@
-"""Change one fact in a copy of the data, where the right verdict is known in advance."""
+"""Change one fact in a copy of the data, where the right verdict is known in advance.
+
+Evidence tool for the interview and the project report: not used to produce output.csv.
+"""
 
 from __future__ import annotations
 

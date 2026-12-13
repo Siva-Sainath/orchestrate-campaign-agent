@@ -1,5 +1,7 @@
 """Tighten one constraint and see which setups still overshoot it.
 
+Evidence tool for the interview and the project report: not used to produce output.csv.
+
 python3 evaluation/stress.py build            write the variant folders
 python3 evaluation/stress.py judge NAME=DIR   judge DIR/<variant>.csv
 """

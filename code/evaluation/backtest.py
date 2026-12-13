@@ -1,5 +1,7 @@
 """Can the model tell which of two tested ads drew more clicks, from the creatives alone?
 
+Evidence tool for the interview and the project report: not used to produce output.csv.
+
 The answer key is the recorded randomized A/B results, which the model never sees.
 
 python3 evaluation/backtest.py

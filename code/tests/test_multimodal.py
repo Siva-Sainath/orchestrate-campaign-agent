@@ -211,7 +211,8 @@ def test_the_stage_script_refuses_secrets() -> None:
     text = script.read_text()
     assert "sk-" in text
     assert "PRIVATE KEY" in text
-    assert "gmail" in text
+    assert "email address" in text  # any email shape, not one provider (changed on purpose)
+    assert "git config user.name" in text
     assert shutil.which("zip")
 
 

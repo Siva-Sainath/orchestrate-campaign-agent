@@ -1,5 +1,7 @@
 """Bounded exhaustive check of rules.check, plus proof that the check can fail.
 
+Evidence tool for the interview and the project report: not used to produce output.csv.
+
 Every small world is built and rules.check must accept exactly what SPEC accepts.
 Then the checker is broken on purpose and each broken copy must be caught.
 Covers each rule group exhaustively; combinations across groups are not covered.

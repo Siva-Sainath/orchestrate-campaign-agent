@@ -13,8 +13,9 @@ from typing import Any, Literal
 
 import flags
 from llm import Session
+from models import Strict
 from plan import TEXT, _array, _object
-from pydantic import BaseModel
+from pydantic import Field
 from settings import model
 
 Kind = Literal[
@@ -116,7 +117,7 @@ SCHEMA = _object(
 )
 
 
-class FormLimit(BaseModel):
+class FormLimit(Strict):
     kind: Kind
     amount: float | None
     ad_ids: list[str]
@@ -141,7 +142,7 @@ class FormLimit(BaseModel):
         )
 
 
-class PriceTerms(BaseModel):
+class PriceTerms(Strict):
     """Prices and timing a request states for a proposed test; every number is null if absent."""
 
     quote: str
@@ -153,11 +154,11 @@ class PriceTerms(BaseModel):
     use_by_date: str  # ISO date, or empty when the question gives no date for using the result
 
 
-class ConstraintForm(BaseModel):
+class ConstraintForm(Strict):
     limits: list[FormLimit]
-    notes: list[str] = []
-    asks: list[str] = []
-    terms: list[PriceTerms] = []
+    notes: list[str] = Field(default_factory=list)
+    asks: list[str] = Field(default_factory=list)
+    terms: list[PriceTerms] = Field(default_factory=list)
 
 
 def source_texts(records: dict[str, Any]) -> dict[str, str]:

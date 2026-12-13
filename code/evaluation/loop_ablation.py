@@ -1,5 +1,7 @@
 """What the review loop did, per finding type, from a run trace. Free: no model call.
 
+Evidence tool for the interview and the project report: not used to produce output.csv.
+
 python3 evaluation/loop_ablation.py RUN.trace.jsonl
 
 For every case that had a second round, each finding of round 0 is FIXED (gone in round 1), DELETED

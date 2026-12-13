@@ -1,5 +1,7 @@
 """One line per agent run: score, rule breaks, hard cases, cost and time.
 
+Evidence tool for the interview and the project report: not used to produce output.csv.
+
 python3 evaluation/compare.py RUN.csv [RUN.csv ...]
 """
 

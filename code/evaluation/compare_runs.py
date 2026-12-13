@@ -1,5 +1,7 @@
 """Numbers for docs/run2_vs_run1.md, all counted from files.
 
+Evidence tool for the interview and the project report: not used to produce output.csv.
+
 python3 evaluation/compare_runs.py RUN1.csv RUN2.csv RUN2.trace.jsonl \
     [--samples SAMPLES.csv SAMPLES.trace.jsonl]
 """

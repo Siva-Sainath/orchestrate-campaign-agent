@@ -78,9 +78,11 @@ when the picture-rule labels in `tests/golden/pictures.json` get worse. It lists
    limit note per ad and placement, and returns typed limits each with a quote copied from the text (a limit whose
    quote is not in the text is dropped): caps, block prices, exclusions, "the picture must / must not show X", the
    price terms of a proposed test, and what the request asks for.
-3. **Agent** (`AGENT_MODEL`, seven typed tools in `agent/tools.py`): `get_evidence`, `resolve_reports`,
+3. **Agent** (`AGENT_MODEL`, eight typed tools in `agent/tools.py`): `get_evidence`, `resolve_reports`,
    `read_creative`, `read_peer` (another advertiser's ad as an idea or benchmark, never fundable; code computes how
-   its success event, dates, platforms and report windows differ from the client's), `check_ab_validity`, `plan_allocation`, `submit_plan`. The model never types a dollar: money comes
+   its success event, dates, platforms and report windows differ from the client's), `project_outcomes` (only when the
+   request asks for a forecast: code computes price x historical outcomes per dollar, rounded down, and the rows then
+   say `projected`), `check_ab_validity`, `plan_allocation`, `submit_plan`. The model never types a dollar: money comes
    from `plan_allocation`, an integer program (`agent/solver.py`), and metric values come from code.
 4. **Comparisons.** `check_ab_validity` returns each arm's delivery, placement, audience, day, spend, outcomes and
    second metric, plus a code verdict valid/invalid with reasons (pending or unpublished arm, different placement,

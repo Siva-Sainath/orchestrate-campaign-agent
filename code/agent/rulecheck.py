@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING, Any
 import comparisons
 import creative_fields
 import flags
-from allot import allot, why_not
+from allot import allot
 from evidence import Result
 from mediacheck import Ask, files, video_seconds
 from models import Finding, Submission
@@ -682,10 +682,3 @@ def asks(box: Toolbox, plan: Submission) -> list[Finding]:
         for ask in box.form.asks
         if not answered.get(ask, True)
     ]
-
-
-def why_unfundable(box: Toolbox, form: ConstraintForm) -> dict[tuple[str, str], str | None]:
-    return {
-        (r.ad, r.scope): why_not(box.task, form, r)
-        for r in box.task.evidence.results(box.task.request)
-    }
