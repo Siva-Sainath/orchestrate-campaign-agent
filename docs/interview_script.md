@@ -27,7 +27,7 @@ Numbers below are recomputed from files: `synthetic_data/v10/run4.csv`, `synthet
 | labelled blocked ads funded (of 10) | 0 | 2 | 2 |
 | funded lines with a confirmed, passing second metric | 561 of 561 | 566 of 566 | 571 of 571 |
 | requests with `projected` rows | 0 | 0 | 20 |
-| requests citing a peer ad | 0 | not counted | 32 |
+| requests citing a peer ad | 0 | 0 | 32 |
 | creative claim cites nothing (`replay.py`) | 7 | 6 | 11 |
 | citation not in cache (`replay.py`) | 9 | 7 | 19 |
 | L2 claims part (offline evaluator) | 0.844 | not run | 0.807 |
