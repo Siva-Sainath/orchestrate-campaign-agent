@@ -51,7 +51,7 @@ dispute. No funded row breaks a rule in `core/rules.py` (0 rows broken at the wr
 | stated limit broken | 13 | 2 (allowed disputes, see note) |
 | creative recommendation citing nothing | 1 | 7 |
 | creative citation text not in the cache (advice only) | 99 | 9 |
-| analyzed comparison that code calls invalid | 22 | 22 (reported with the verdict as an open performance finding; credited only when a recommendation cites it, which is a hard finding: 0 survive) |
+| analyzed comparison that code calls invalid | 22 | 22 (replay counts any analyzed comparison the code calls invalid; not split further, UNKNOWN how many were cited) |
 | funded ad whose copy shows non-USD prices | 28 | 28 (flagged as a performance finding when the plan is silent) |
 | cases using a dispute | 291 | 179 (each logged as its own advice finding) |
 
@@ -81,8 +81,8 @@ run 2 funds ad_71 and ad_167 with the crop) and case_627 (the "New automation" s
 | bucket run2 total spent (this whole task: 37 samples twice, 10-case check, one aborted start, final) | | $9.80 of $40 |
 | other buckets this task | | bakeoff +$0.23 (smoke tests, picture questions are inside the run) |
 | wall time (500 cases, 4 workers) | 38 min on 6 workers | 81 min |
-| rounds used | 1 to 3 | 1 round: 36 cases; 2 rounds: 464 |
-| advisor coverage | 400 of 500 (100 failing drafts never advised) | 500 of 500 |
+| rounds used | 1 to 3 (UNKNOWN split) | 1 round: 36 cases; 2 rounds: 464 |
+| advisor coverage | UNKNOWN (not counted from the run-1 trace) | 500 of 500 |
 | findings, round 0 (hard / performance / advice) | | 69 / 348 / 569 |
 | findings, round 1 | | 30 / 281 / 295 |
 | round-0 findings resolved by the kept draft vs still open | | 235 resolved, 182 still open (the agent KEPT with a record id) |
@@ -90,8 +90,7 @@ run 2 funds ad_71 and ad_167 with the crop) and case_627 (the "New automation" s
 
 Loop gain on the 37 samples (`compare_runs.py --samples`): first draft dollar-exact 37 of 37, final 37 of 37, so the loop
 changes no dollars there (no gain, no harm). Findings: 10 resolved, 15 still open at the kept draft. The gain from the
-loop on money is therefore UNKNOWN beyond the samples; on the 500 it removed the 8 note-excluded fundings and the 91
-invalid fit flags, mostly by code (computed fields, disputes refused) rather than by revision.
+loop on money is therefore UNKNOWN beyond the samples; on the 500 the replay counts fall (table above); I did not isolate how much came from code versus revision, so that split is UNKNOWN.
 
 ## Verdict table (`code/evaluation/evaluation.md`)
 
