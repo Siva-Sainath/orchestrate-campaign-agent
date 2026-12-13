@@ -1,5 +1,6 @@
-"""One config module for every Block 2 fix. Each flag defaults to on (metric_rows is the one exception); FLAG_<NAME>=0 turns it off.
+"""One config module for every Block 2 fix. Each flag is on unless FLAG_<NAME>=0.
 
+metric_rows is the one flag that is off unless FLAG_METRIC_ROWS=1.
 Turning a flag off restores the run-1 behaviour of that fix, so each can be ablated alone.
 """
 
