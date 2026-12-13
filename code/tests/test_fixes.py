@@ -449,8 +449,9 @@ def test_the_writer_refuses_a_row_that_is_not_the_typed_shape() -> None:
     assert any("no cost" in f for f in found)
 
 
-def test_every_flag_name_is_known_and_on_by_default() -> None:
-    assert all(flags.on(n) for n in flags.NAMES)
+def test_every_flag_name_is_known_and_on_by_default_except_metric_rows() -> None:
+    assert all(flags.on(n) for n in flags.NAMES if n != "metric_rows")
+    assert not flags.on("metric_rows")
     with pytest.raises(KeyError):
         flags.on("nope")
 
@@ -470,3 +471,17 @@ def test_all_37_worked_samples_fit_the_row_model_and_nothing_else_does() -> None
     wrong_enum = json.loads(rows[1]["decision_metrics_json"])
     wrong_enum[0]["secondary"]["meets_limit"] = "yes"
     assert rowmodel.problems({**rows[1], "decision_metrics_json": json.dumps(wrong_enum)})
+
+
+def test_metric_rows_lists_every_result_by_default_like_the_samples(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import harness  # noqa: PLC0415
+
+    box = Toolbox(full("case_52"), ConstraintForm(limits=[]))
+    box.run("plan_allocation", {"exclude": [], "disputed": []})
+    box.submitted = submission()
+    rows = harness._metrics(box.task, box.form, box)
+    assert len(rows) == len(box.task.evidence.results(box.task.request))
+    monkeypatch.setenv("FLAG_METRIC_ROWS", "1")
+    assert len(harness._metrics(box.task, box.form, box)) <= len(rows)

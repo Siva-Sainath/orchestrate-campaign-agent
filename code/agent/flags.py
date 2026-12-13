@@ -1,4 +1,4 @@
-"""One config module for every Block 2 fix. Each flag defaults to on; FLAG_<NAME>=0 turns it off.
+"""One config module for every Block 2 fix. Each flag defaults to on (metric_rows is the one exception); FLAG_<NAME>=0 turns it off.
 
 Turning a flag off restores the run-1 behaviour of that fix, so each can be ablated alone.
 """
@@ -25,9 +25,15 @@ NAMES = (
     "request_asks",  # F15 the reader lists what the request asks for; unanswered asks are findings
 )
 OFF = {"0", "off", "false", "no"}
+ON = {"1", "on", "true", "yes"}
+# Off unless FLAG_<NAME>=1: the worked samples list a metric row for every result (270 of 270).
+DEFAULT_OFF = ("metric_rows",)
 
 
 def on(name: str) -> bool:
     if name not in NAMES:
         raise KeyError(name)
-    return os.environ.get(f"FLAG_{name.upper()}", "1").strip().lower() not in OFF
+    value = os.environ.get(f"FLAG_{name.upper()}", "0" if name in DEFAULT_OFF else "1")
+    return value.strip().lower() in ON or (
+        name not in DEFAULT_OFF and value.strip().lower() not in OFF
+    )
