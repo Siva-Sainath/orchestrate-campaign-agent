@@ -7,9 +7,17 @@
   "answer": "no",
   "seen": "The visible storefront shows branding and promotional text, but no other store address."
  },
+ "0faf8a2d70b1e542c5bc4e3810a080ca8765ce35f0c1024abeb8de784993484e": {
+  "answer": "no",
+  "seen": "Single served tan milk tea cup with cocoa cap; the inset shows tea, not matcha."
+ },
  "192f5f2ee7918aa40cc0867607fb983b5d574a7349de81b749a65d8e17cd66c3": {
   "answer": "no",
   "seen": "Caption is visible, but no CTA appears in the cleared portion."
+ },
+ "19a1280c5ed44d1f2db606cfc8b60d51deb095e5479551d4bc9d5e7fe044c52f": {
+  "answer": "yes",
+  "seen": "Two overlapping dark-colored devices are shown."
  },
  "232f73fda36ec431c8f8aa6a67a75ca4ccaf6ae137c9d18b742437e36fe1d94a": {
   "answer": "yes",
@@ -23,9 +31,17 @@
   "answer": "yes",
   "seen": "At 11.2s, the generated draft is visible with a \u201cHighlights\u201d section."
  },
+ "2ddf3fe6171e0599f0e9568d2fac63f2541e0a05cc92860d9e625382d0442c42": {
+  "answer": "yes",
+  "seen": "Text says \u201cTrace changes by provider and model.\u201d"
+ },
  "3b3526bd13f7addff3b57893686fe87fdf79c21b600778d4e44d610b5ee6b7d3": {
   "answer": "yes",
   "seen": "Address text shows Mahaveer Nagar, CIDCO, Waluj, Sambhajinagar, Maharashtra 431136."
+ },
+ "4e46214225d2bf449f951a264a8e9e857c5afc1a9acaf9a8dc66fb0068d3493e": {
+  "answer": "no",
+  "seen": "No store address is visible in the storefront artwork."
  },
  "56cca40d45963b2860ccb3b49b7e9c079479e840fa7f68f1524159b1fdb7527d": {
   "answer": "yes",
@@ -67,6 +83,10 @@
   "answer": "yes",
   "seen": "At 37.1s, both women run outdoors, facing toward the camera."
  },
+ "768a6eb07db429e626edcb4c7d11f5156faa80cde4ea020331766978c7d41f5e": {
+  "answer": "no",
+  "seen": "One served drink: a cocoa-topped cup; the smaller inset shows tea, not a served drink."
+ },
  "8c5a2463baeb791df505b8c8e8fa1624beff1e71112d8ab3d2f291794ebd762e": {
   "answer": "yes",
   "seen": "A storefront photo is visible in the upper portion of the artwork."
@@ -74,6 +94,10 @@
  "94e2bd1031e98421b490fdda7819de70330a1c75c640d3860b545bca899bc1d7": {
   "answer": "unclear",
   "seen": "The visible artwork has a storefront and promotional slogan, but no supplied Nashik caption or CTA is identifiable."
+ },
+ "a7d03e260c41cccad0f05ba19426c638328b753fbd5bcbfd75df6291cb0ace51": {
+  "answer": "yes",
+  "seen": "One served Da Hong Pao milk tea cup has a cocoa-colored cap."
  },
  "a9b812c4158388f0666959b7dde8446504739bd082862ff95fffbae5e38e3056": {
   "answer": "yes",
@@ -87,6 +111,10 @@
   "answer": "yes",
   "seen": "At 11.2s, the generated draft is visible with its Highlights section."
  },
+ "c58fb6a558fa08946d7d94f661b9c391ee877ff5438068dffceaa55f3b4527e0": {
+  "answer": "yes",
+  "seen": "A single served CHAGEE cup is shown with a dark cocoa-topped cap."
+ },
  "c77ec90fb2e6dfb23abc5116ccd97ed15431b9c06594d81ca8a22c97c0d55f32": {
   "answer": "yes",
   "seen": "The artwork shows a dark, black device hero, with front and back views."
@@ -98,6 +126,14 @@
  "cc35de8dac3b13be2f1a89aa35db03c88f5e1e5d85f03f75d522025c173298c2": {
   "answer": "yes",
   "seen": "Storefront image is cut off at the blue banner beneath the chairs, showing its upper portion."
+ },
+ "d011ce0184b0cb8c1c4e5946abddd8297c6559d7e19292925f39284cb132280e": {
+  "answer": "no",
+  "seen": "The front-and-back phone render is dark black, not silver."
+ },
+ "d9e7db28c06c1eeaaaa3a89120115918ff0c51d6581b5ce020c6a5ff1bb912c7": {
+  "answer": "yes",
+  "seen": "One served cup has a dark cocoa-topped cap; the other image is an ingredient inset."
  },
  "dea019079cd83c0de481186f4fff62009e736d5852893009a85eadb1db6aa21e": {
   "answer": "yes",
