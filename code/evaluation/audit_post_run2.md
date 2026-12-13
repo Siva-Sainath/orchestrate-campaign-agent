@@ -23,14 +23,14 @@ means no row can change, behaviour means a row could change.
 
 | # | Claim (where) | Evidence | Verdict | Fix (risk) |
 |---|---|---|---|---|
-| A1 | "Only a clear break blocks; unclear is a finding" (README, Creative) | `agent/rulecheck.py` `show_rules` makes a clear break `performance` since v7 (`2b6ffc8`); nothing blocks | DEFECT | Say a clear break is a finding the agent must answer with the ad ID and what the picture shows (none) |
-| A2 | Hard findings include "a note exclusion or show-rule broken" (README, Evaluator in the loop) | Same as A1: show-rule is `performance` | DEFECT | Move show-rule to the performance list (none) |
-| A3 | "Wilson interval, non-overlapping" (README) | `rulecheck.clearly_worse`: one Wilson interval on a's share of outcomes, compared with a's share of spend. No two intervals | DEFECT | Describe it as "a's share of outcomes is below its share of spend, outside a 95% Wilson interval" (none) |
-| A4 | "Vision notes are a lossy 150-word summary (78 of 213 hit the cap)" (README) | `memory/media_notes.json`: 60 of 213 notes are over 150 words, max 200. 150 is a request in the prompt (`agent/media.py:33`), not an enforced cap | DEFECT | "The prompt asks for at most 150 words; 60 of 213 notes run longer (max 200)" (none) |
-| A5 | "uses the model named by `AGENT_MODEL` (default in `agent/settings.py`)" with "the submitted run used gpt-6.1-terra" (README) | `settings.DEFAULTS["agent"] = "gpt-6.2-sol"`. The one documented command, run as written, uses a different and dearer model than the submitted run | DEFECT | Set the default to `gpt-6.1-terra`, the model of every run since run 2 (behaviour for a fresh rerun only; `output.csv` unchanged) |
-| A6 | `.env.example` lists ANALYST, PLANNER, CRITIC, FREEHAND, EXTRACTOR, JUDGE models and `NEO4J_ENV_FILE` | No caller on the shipped path for analyst, critic, freehand, NEO4J. `planner` sets the base session model, which the harness then replaces with `model("agent")` (`harness.py:237`). extractor and judge are used only in `evaluation/`. `AGENT_MODEL` and `RECOMMENDER_MODEL`, the two that matter, are missing | DEFECT | List only names that a caller reads, mark evaluator-only ones, add AGENT_MODEL and RECOMMENDER_MODEL (none) |
-| A7 | Flag `advisor_on_fail` (`agent/flags.py`) | Comment says "the advisor runs on every round"; the name says on fail. `harness.py:253` runs it when the flag is on or the draft passes | DEFECT (misnamed) | Rename or add a one-line comment that the name is historical (none) |
-| A8 | Run end message "run again with --resume" (`agent/run.py`) | `--resume` is the default and does nothing (help: "kept for old scripts") | DEFECT (minor) | "run the same command again" (none) |
+| A1 | "Only a clear break blocks; unclear is a finding" (README, Creative) | `agent/rulecheck.py` `show_rules` makes a clear break `performance` since v7 (`2b6ffc8`); nothing blocks | DEFECT (FIXED in 6d2f208) | Say a clear break is a finding the agent must answer with the ad ID and what the picture shows (none) |
+| A2 | Hard findings include "a note exclusion or show-rule broken" (README, Evaluator in the loop) | Same as A1: show-rule is `performance` | DEFECT (FIXED in 6d2f208) | Move show-rule to the performance list (none) |
+| A3 | "Wilson interval, non-overlapping" (README) | `rulecheck.clearly_worse`: one Wilson interval on a's share of outcomes, compared with a's share of spend. No two intervals | DEFECT (FIXED in 6d2f208) | Describe it as "a's share of outcomes is below its share of spend, outside a 95% Wilson interval" (none) |
+| A4 | "Vision notes are a lossy 150-word summary (78 of 213 hit the cap)" (README) | `memory/media_notes.json`: 60 of 213 notes are over 150 words, max 200. 150 is a request in the prompt (`agent/media.py:33`), not an enforced cap | DEFECT (FIXED in 6d2f208) | "The prompt asks for at most 150 words; 60 of 213 notes run longer (max 200)" (none) |
+| A5 | "uses the model named by `AGENT_MODEL` (default in `agent/settings.py`)" with "the submitted run used gpt-6.1-terra" (README) | `settings.DEFAULTS["agent"] = "gpt-6.2-sol"`. The one documented command, run as written, uses a different and dearer model than the submitted run | DEFECT (FIXED in 6d2f208) | Set the default to `gpt-6.1-terra`, the model of every run since run 2 (behaviour for a fresh rerun only; `output.csv` unchanged) |
+| A6 | `.env.example` lists ANALYST, PLANNER, CRITIC, FREEHAND, EXTRACTOR, JUDGE models and `NEO4J_ENV_FILE` | No caller on the shipped path for analyst, critic, freehand, NEO4J. `planner` sets the base session model, which the harness then replaces with `model("agent")` (`harness.py:237`). extractor and judge are used only in `evaluation/`. `AGENT_MODEL` and `RECOMMENDER_MODEL`, the two that matter, are missing | DEFECT (FIXED in 6d2f208) | List only names that a caller reads, mark evaluator-only ones, add AGENT_MODEL and RECOMMENDER_MODEL (none) |
+| A7 | Flag `advisor_on_fail` (`agent/flags.py`) | Comment says "the advisor runs on every round"; the name says on fail. `harness.py:253` runs it when the flag is on or the draft passes | DEFECT (misnamed) (FIXED in 6d2f208) | Rename or add a one-line comment that the name is historical (none) |
+| A8 | Run end message "run again with --resume" (`agent/run.py`) | `--resume` is the default and does nothing (help: "kept for old scripts") | DEFECT (minor) (FIXED in 6d2f208) | "run the same command again" (none) |
 | A9 | "$40 hard cap" (README) | `budget.py` `"run2": Caps(40.0, 40.0)`; `Meter` refuses before calling when over (`tests/test_budget.py`) | OK | |
 | A10 | "eight typed tools" | `Toolbox.specs()` has 8 entries; every schema `strict: True` | OK | |
 | A11 | "a limit whose quote is not in the text is dropped" | `form.check_quotes`, `form.py:181-197` | OK | |
@@ -39,7 +39,7 @@ means no row can change, behaviour means a row could change.
 | A14 | Concurrency (`--workers`) | `run.py` `ThreadPoolExecutor(args.workers)` maps every case; default 4 | OK | |
 | A15 | Retries and timeouts | `openai.OpenAI(max_retries=2, timeout=240)` in `run.py`; 3/120 in the two offline readers; tested in `tests/test_multimodal.py` | OK | |
 | A16 | Caching of creatives and picture answers | `creative_fields.key`, `mediacheck.digest`, live callers in `tools.py` and `rulecheck.py` | OK (see K1) | |
-| A17 | "about $0.14" to rebuild the creative cache (README) | No file in the repo records this number | DEFECT (unsourced number) | Cite the ledger line or say UNKNOWN (none) |
+| A17 | "about $0.14" to rebuild the creative cache (README) | No file in the repo records this number | DEFECT (unsourced number) (FIXED in 6d2f208) | Cite the ledger line or say UNKNOWN (none) |
 | A18 | Docstrings say "Block 2", "Block 5", "T10", "F12" | Internal plan labels with no meaning to a reader of the zip | WEAKNESS | Replace with plain words or point to DECISIONS.md (none) |
 | A19 | "Rate limiting" (user brief) | No per-caller rate limit exists. The program is a batch CLI with no listener. Limits are spend caps per bucket and experiment, a hard stop for picture questions (`mediacheck.HARD_STOP_USD`), the worker count and client retries | WEAKNESS (claim must be worded this way) | Say "spend caps and bounded concurrency, no per-caller rate limit: there is no endpoint" (none) |
 
@@ -191,3 +191,10 @@ by `tests/test_layers_separate.py`. WEAKNESS: split `rulecheck.py` by finding fa
 5. J1: 25 thresholds with no stated source.
 
 All 11 DEFECTS above have zero-risk fixes except A5, which changes only what a fresh rerun would use.
+
+## Status of the DEFECTS
+
+FIXED in 6d2f208: A1, A2, A3, A4, A5, A6, A7 (comment, flag key kept), A8, A17 (the number is in the local ledger: $0.055 media
+notes plus $0.082 creative fields; README now says so), J1 (a source comment on each threshold; `NO_GAIN_ROUNDS` and
+`THIN_DENOMINATOR` are read by nothing and say so). A18 (internal labels) fixed in the same commit. Not fixed: the L2
+`comparisons_valid` rename, which is an evaluation-script change outside this pass.
