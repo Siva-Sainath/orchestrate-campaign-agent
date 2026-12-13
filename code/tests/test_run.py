@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 import run
-from data import DATASET, read_csv
+from data import DATASET, ROOT, read_csv
 from form import ConstraintForm
 from plan import to_row
 
@@ -57,10 +57,27 @@ def test_a_failed_case_keeps_the_others_and_resume_finishes_only_it(
     assert not out.with_suffix(".rows.jsonl").exists()
 
 
-def test_saved_rows_are_never_thrown_away_without_being_asked(
+def test_saved_rows_are_kept_by_default_and_dropped_only_with_fresh(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     out = tmp_path / "output.csv"
     go(monkeypatch, out, "case_02")
-    assert go(monkeypatch, out, "none") == 2
+    assert out.with_suffix(".rows.jsonl").exists()
+    assert go(monkeypatch, out, "none") == 0  # resumed without a flag
+    go(monkeypatch, out, "case_02")
     assert go(monkeypatch, out, "none", "--fresh") == 0
+
+
+def test_no_flags_means_the_full_scored_run_at_the_repo_root(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr("sys.argv", ["main.py"])
+    args = run.parse_args()
+    assert args.out == ROOT / "output.csv"
+    assert args.requests == DATASET / "marketing_requests.csv"
+    assert (args.bucket, args.workers, args.case, args.fresh) == ("run2", 4, None, False)
+
+
+def test_the_kickoff_template_is_still_just_the_header() -> None:
+    lines = (DATASET / "output.csv").read_text().splitlines()
+    assert lines == [",".join(__import__("plan").COLUMNS)]

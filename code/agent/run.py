@@ -1,9 +1,11 @@
 """Run the agent over a requests file and write the plans and the trace.
 
-python3 main.py --requests IN.csv --out OUT.csv --bucket run1
+python3 code/main.py
 
-Finished rows are saved as they arrive. If any case fails, no CSV is written; run again with
---resume to do only the missing ones, or --fresh to start over.
+With no flags: all 500 scored requests, the model from AGENT_MODEL (see settings.py), at most two
+rounds, finished rows resumed, output.csv at the repository root, spend bucket run2.
+Finished rows are saved as they arrive. If any case fails, no CSV is written; run again to do only
+the missing ones, or pass --fresh to start over.
 """
 
 from __future__ import annotations
@@ -16,7 +18,7 @@ from pathlib import Path
 
 import openai
 from checkpoint import Checkpoint
-from data import DATASET, load_cases, parse_plan, read_csv
+from data import DATASET, ROOT, load_cases, parse_plan, read_csv
 from dotenv import load_dotenv
 from evidence import Evidence, case_file
 from form import fill
@@ -51,16 +53,15 @@ def run_case(task: Task, base: Session) -> dict[str, str]:
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
     parser.add_argument("--case", action="append", help="run only these case_ids")
-    parser.add_argument("--requests", type=Path, required=True)
-    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--requests", type=Path, default=DATASET / "marketing_requests.csv")
+    parser.add_argument("--out", type=Path, default=ROOT / "output.csv")
     parser.add_argument("--dataset", type=Path, default=DATASET)
     parser.add_argument("--effort", default="medium")
-    parser.add_argument("--bucket", required=True, help="spend cap: bakeoff, run1, run2")
+    parser.add_argument("--bucket", default="run2", help="spend cap: bakeoff, run1, run2")
     parser.add_argument("--experiment", default="agent", help="spend ledger name")
     parser.add_argument("--workers", type=int, default=4)
-    saved = parser.add_mutually_exclusive_group()
-    saved.add_argument("--resume", action="store_true", help="keep the rows already finished")
-    saved.add_argument("--fresh", action="store_true", help="discard the rows already finished")
+    parser.add_argument("--resume", action="store_true", help="the default; kept for old scripts")
+    parser.add_argument("--fresh", action="store_true", help="discard the rows already finished")
     return parser.parse_args()
 
 
@@ -75,9 +76,6 @@ def main() -> int:
     if args.fresh:
         checkpoint.clear()
     done = checkpoint.load()
-    if done and not args.resume:
-        print(f"{len(done)} finished rows are saved; pass --resume to keep them or --fresh")
-        return 2
     args.out.unlink(missing_ok=True)
     trace = Trace(args.out.with_suffix(".trace.jsonl"))
     if not done:

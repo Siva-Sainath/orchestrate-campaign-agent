@@ -14,3 +14,4 @@ holdout_peeks.log
 submission-stage/
 .claude/settings.local.json
 .claude/kernel_usage.json
+/output.*
