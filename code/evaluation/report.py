@@ -104,7 +104,7 @@ def usage_report(trace: list[dict[str, Any]], sha: str, ledger: Path) -> str:
         "| model | provider | calls | input tokens | cached input | output tokens | cost USD |",
         "|---|---|---:|---:|---:|---:|---:|",
     ]
-    tot = defaultdict(float)
+    tot: dict[str, float] = defaultdict(float)
     for name, b in sorted(by_model.items()):
         lines.append(_row(name, b))
         for k, v in b.items():
