@@ -111,11 +111,12 @@ class Toolbox:
                 self.read_peer,
             ),
             "project_outcomes": (
-                "Only when the request asks you to forecast or project outcomes from a price and "
-                "history: computes, for one ad in one placement, the price (a stated block price, "
-                "else the whole budget), whole projected outcomes (price x historical outcomes per "
-                "historical ad dollar, rounded down) and the projected primary value. Call it for "
-                "each candidate; the metric rows then carry these values with status projected.",
+                "Only when the request's own words ask you to forecast, project or estimate "
+                "outcomes from a price and history (a block price alone is not such a request): "
+                "computes, for one ad in one placement, the price (a stated block price, else "
+                "the whole budget), whole projected outcomes (price x historical outcomes per "
+                "historical ad dollar, rounded down) and the projected primary value. Call it "
+                "for each candidate; the metric rows then carry these values, status projected.",
                 ProjectArgument,
                 self.project_outcomes,
             ),

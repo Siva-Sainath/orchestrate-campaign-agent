@@ -21,3 +21,8 @@ DEFAULTS = {
 def model(role: str) -> str:
     """READER_MODEL, ANALYST_MODEL, VISION_MODEL, PLANNER_MODEL and so on."""
     return os.environ.get(f"{role.upper()}_MODEL", DEFAULTS[role])
+
+
+def rounds() -> int:
+    """AGENT_MAX_ROUNDS: rounds per case (default 2; 1 turns the feedback loop off)."""
+    return max(1, int(os.environ.get("AGENT_MAX_ROUNDS", "2")))

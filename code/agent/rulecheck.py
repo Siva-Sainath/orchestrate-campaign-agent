@@ -208,7 +208,11 @@ def comparison_credit(box: Toolbox, plan: Submission) -> list[Finding]:
                 refs=[entry.comparison_id or ""],
                 scope="comparisons",
                 tool="check_ab_validity",
-                fix="report it as not usable for credit, or drop the credit",
+                fix="keep it in comparisons as analyzed and say in its finding that it is not "
+                "usable for credit and why (the reasons are in the value); delete every "
+                "creative recommendation whose source_id is this comparison; to learn from it, "
+                "propose a clean follow-up test instead. KEEP with this comparison id as cite "
+                "if you have already done this",
                 metric="reasons",
                 value=why,
             )
@@ -330,6 +334,17 @@ def _duration(ad: dict[str, Any]) -> float | None:
     return None
 
 
+def _ad_of(box: Toolbox, segment: dict[str, Any]) -> str | None:
+    return next(
+        (
+            d["ad_id"]
+            for d in box.records["deliveries"]
+            if d["delivery_id"] == segment.get("delivery_id")
+        ),
+        None,
+    )
+
+
 def citations(box: Toolbox, plan: Submission) -> list[Finding]:
     if not _on("citation_check"):
         return []
@@ -357,7 +372,35 @@ def citations(box: Toolbox, plan: Submission) -> list[Finding]:
             continue
         if ref in segments:
             continue
+        mine = [s for s in box.records["video_segments"] if _ad_of(box, s) == row]
         seconds = _timestamps(ref)
+        if mine and not seconds:
+            weakest = min(
+                (s for s in mine if s["playbacks_at_start"]),
+                key=lambda s: s["playbacks_at_end"] / s["playbacks_at_start"],
+                default=None,
+            )
+            if weakest is not None:
+                found.append(
+                    make(
+                        "segment_data",
+                        "performance",
+                        f"{row}: has per-segment retention and CTA data but the recommendation "
+                        f"cites neither a segment nor a timestamp; weakest is "
+                        f"{weakest['segment_report_id']} "
+                        f"({weakest['segment_start_ms'] / 1000:g}-"
+                        f"{weakest['segment_end_ms'] / 1000:g}s, retention "
+                        f"{weakest['playbacks_at_end'] / weakest['playbacks_at_start']:.0%})",
+                        row=row,
+                        rule_id="R19",
+                        refs=[weakest["segment_report_id"]],
+                        scope="creative_recommendations",
+                        tool="read_creative",
+                        fix="cite the segment id or a timestamp inside the window the data "
+                        "supports, and say what its retention and CTA rate show",
+                    )
+                )
+                continue
         length = _duration(ad)
         if seconds and length is not None and max(seconds) > length + 0.5:
             found.append(
@@ -519,7 +562,7 @@ def performance(box: Toolbox, plan: Submission) -> list[Finding]:
     for pair, result in sorted(results.items()):
         if pair not in mine:
             continue
-        found += _risk(task.request, result)
+        found += _risk(task.request, result, plan.rationale)
     kept = box.allocations[plan.allocation_id].unallocated_usd
     left = sum(best.values())
     placed = sum(mine.values())
@@ -539,7 +582,7 @@ def performance(box: Toolbox, plan: Submission) -> list[Finding]:
     return found
 
 
-def _risk(request: dict[str, str], r: Result) -> list[Finding]:
+def _risk(request: dict[str, str], r: Result, rationale: str = "") -> list[Finding]:
     row = f"{r.ad}@{r.scope}"
     found = []
     if r.outcomes is not None and r.outcomes < LOW_SAMPLE:
@@ -557,7 +600,15 @@ def _risk(request: dict[str, str], r: Result) -> list[Finding]:
         )
     limit = float(request["secondary_limit_pct"])
     near = r.secondary is not None and meets(request, r.secondary) and limit
-    if near and r.secondary is not None and abs(limit - r.secondary) / limit <= RISK_MARGIN:
+    stated = r.secondary is not None and (
+        f"{r.secondary:.1f}" in rationale or f"{r.secondary:g}" in rationale
+    )
+    if (
+        near
+        and r.secondary is not None
+        and not stated
+        and abs(limit - r.secondary) / limit <= RISK_MARGIN
+    ):
         found.append(
             make(
                 "secondary_at_risk",
@@ -568,13 +619,32 @@ def _risk(request: dict[str, str], r: Result) -> list[Finding]:
                 rule_id="R31",
                 metric="secondary",
                 value=f"{r.secondary:.1f}",
-                fix="name the risk and what would switch the plan",
+                fix="state in the rationale the second-metric value, its margin to the limit, what "
+                "would switch the plan, or move money to a safer eligible ad with a similar "
+                "primary result (plan_allocation)",
             )
         )
     return found
 
 
 # ---- F15, what the request asks for ----------------------------------------------------------
+
+
+ASK_FIELDS = {
+    "test_proposal": "add one comparisons entry with status proposed, comparison_id null, arms, "
+    "varied, held_fixed and a decision_rule",
+    "new_creative_brief": "add a creative_recommendations entry with ad_variant_id null that "
+    "briefs the new creative, with a reference",
+    "claim_check": "add a creative_recommendations entry that names the claim and cites the "
+    "record or line of copy that supports it",
+    "display_requirement": "add a creative_recommendations entry whose reference is the line, "
+    "image detail or timestamp that shows the required element",
+    "peer_idea": "call read_peer for the named brand, cite its ad and delivery IDs in evidence "
+    "with what each shows, and say in the rationale whether it is a fair benchmark",
+    "pooled_ab_result": "add a comparisons entry with status analyzed, the recorded comparison "
+    "and arm IDs, and the pooled result per arm",
+    "forecast": "call project_outcomes for each candidate ad and placement and use its numbers",
+}
 
 
 def asks(box: Toolbox, plan: Submission) -> list[Finding]:
@@ -605,7 +675,7 @@ def asks(box: Toolbox, plan: Submission) -> list[Finding]:
             f"the request asks for: {ask}; the plan does not answer it",
             rule_id="R03",
             scope="plan",
-            fix=f"add the {ask} part to the plan",
+            fix=ASK_FIELDS.get(ask, f"add the {ask} part to the plan"),
             metric="ask",
             value=ask,
         )

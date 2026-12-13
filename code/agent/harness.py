@@ -16,6 +16,7 @@ import comparisons
 import flags
 import mediacheck
 import rulecheck
+import settings
 from checks import gate, review
 from evidence import record_ids
 from form import ConstraintForm
@@ -29,7 +30,7 @@ from settings import model
 from task import Task
 from tools import SUBMIT, Toolbox
 
-MAX_ROUNDS = 2
+MAX_ROUNDS = settings.rounds()
 MAX_STEPS = 16
 NO_GAIN_ROUNDS = 2
 CONSERVATIVE = (
