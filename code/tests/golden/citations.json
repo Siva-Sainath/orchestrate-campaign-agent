@@ -1,0 +1,106 @@
+{
+ "about": "Labels from the spec: a creative claim must cite a copy line, image detail, segment id or a timestamp inside the video. Missing = performance, impossible timestamp = hard, unverifiable text = advice.",
+ "cases": [
+  {
+   "name": "timestamp inside the video",
+   "video_seconds": 8.0,
+   "reference": "00:03-00:04",
+   "expect": "ok"
+  },
+  {
+   "name": "timestamp past the end",
+   "video_seconds": 8.0,
+   "reference": "00:30-00:35",
+   "expect": "hard"
+  },
+  {
+   "name": "seconds form past the end",
+   "video_seconds": 8.0,
+   "reference": "12.0s",
+   "expect": "hard"
+  },
+  {
+   "name": "seconds form inside",
+   "video_seconds": 8.0,
+   "reference": "4s",
+   "expect": "ok"
+  },
+  {
+   "name": "no reference",
+   "video_seconds": null,
+   "reference": "",
+   "expect": "performance"
+  },
+  {
+   "name": "reference missing (null)",
+   "video_seconds": null,
+   "reference": null,
+   "expect": "performance"
+  },
+  {
+   "name": "copy line present",
+   "video_seconds": null,
+   "reference": "check your model and request the free anchoring kit",
+   "cache": "Own an eligible dresser? Check your model and request the free anchoring kit.",
+   "expect": "ok"
+  },
+  {
+   "name": "detail from the notes",
+   "video_seconds": null,
+   "reference": "woman in a red cardigan holds a drill",
+   "cache": "people: a woman in a red cardigan holds a drill",
+   "expect": "ok"
+  },
+  {
+   "name": "detail nowhere in the cache",
+   "video_seconds": null,
+   "reference": "zebra quartz walrus unrelated",
+   "cache": "free anchoring kit",
+   "expect": "advice"
+  },
+  {
+   "name": "segment id from the records",
+   "video_seconds": null,
+   "reference": "video-segment_574",
+   "segments": [
+    "video-segment_574"
+   ],
+   "expect": "ok"
+  },
+  {
+   "name": "unknown segment id",
+   "video_seconds": null,
+   "reference": "video-segment_999",
+   "segments": [
+    "video-segment_574"
+   ],
+   "cache": "x",
+   "expect": "advice"
+  },
+  {
+   "name": "timestamp on an image ad (no video length)",
+   "video_seconds": null,
+   "reference": "00:03",
+   "expect": "ok"
+  },
+  {
+   "name": "mm:ss across a minute",
+   "video_seconds": 65.0,
+   "reference": "01:02",
+   "expect": "ok"
+  },
+  {
+   "name": "mm:ss beyond a minute",
+   "video_seconds": 65.0,
+   "reference": "01:20",
+   "expect": "hard"
+  },
+  {
+   "name": "short stopword-only reference",
+   "video_seconds": null,
+   "reference": "a is of",
+   "cache": "x",
+   "expect": "ok"
+  }
+ ]
+}

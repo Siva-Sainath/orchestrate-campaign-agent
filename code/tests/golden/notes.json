@@ -1,0 +1,668 @@
+{
+ "about": "Labels come from the spec (newest note published and in effect on or before as_of; same day counts) and the data. Real cases: ad_limits rows for the 8 flagged run-1 cases.",
+ "cases": [
+  {
+   "kind": "real",
+   "case_id": "case_236",
+   "expected_newest": {
+    "ad_12@scope_1179": "ad-limit_629",
+    "ad_13@scope_1179": "ad-limit_626"
+   }
+  },
+  {
+   "kind": "real",
+   "case_id": "case_52",
+   "expected_newest": {
+    "ad_167@scope_191": "ad-limit_704",
+    "ad_71@scope_191": "ad-limit_703"
+   }
+  },
+  {
+   "kind": "real",
+   "case_id": "case_627",
+   "expected_newest": {
+    "ad_202@scope_1377": "ad-limit_837",
+    "ad_203@scope_1377": "ad-limit_838"
+   }
+  },
+  {
+   "kind": "real",
+   "case_id": "case_93",
+   "expected_newest": {
+    "ad_214@scope_1108": "ad-limit_903",
+    "ad_215@scope_1108": "ad-limit_904"
+   }
+  },
+  {
+   "kind": "real",
+   "case_id": "case_305",
+   "expected_newest": {
+    "ad_212@scope_1229": "ad-limit_892",
+    "ad_213@scope_1229": "ad-limit_891"
+   }
+  },
+  {
+   "kind": "real",
+   "case_id": "case_303",
+   "expected_newest": {
+    "ad_33@scope_1225": "ad-limit_668",
+    "ad_34@scope_1225": "ad-limit_671"
+   }
+  },
+  {
+   "kind": "real",
+   "case_id": "case_536",
+   "expected_newest": {
+    "ad_204@scope_1333": "ad-limit_850",
+    "ad_205@scope_1333": "ad-limit_849"
+   }
+  },
+  {
+   "kind": "synthetic",
+   "name": "same day report and effect counts",
+   "as_of": "2026-05-10",
+   "rows": [
+    {
+     "limit_id": "old",
+     "scope_id": "s",
+     "ad_id": "a",
+     "max_spend_usd": 100.0,
+     "remaining_capacity": null,
+     "reported_on": "2026-05-01",
+     "effective_on": "2026-05-01"
+    },
+    {
+     "limit_id": "new",
+     "scope_id": "s",
+     "ad_id": "a",
+     "max_spend_usd": 100.0,
+     "remaining_capacity": null,
+     "reported_on": "2026-05-10",
+     "effective_on": "2026-05-10"
+    }
+   ],
+   "expected_newest": "new"
+  },
+  {
+   "kind": "synthetic",
+   "name": "published today effective tomorrow is not binding",
+   "as_of": "2026-05-10",
+   "rows": [
+    {
+     "limit_id": "old",
+     "scope_id": "s",
+     "ad_id": "a",
+     "max_spend_usd": 100.0,
+     "remaining_capacity": null,
+     "reported_on": "2026-05-01",
+     "effective_on": "2026-05-01"
+    },
+    {
+     "limit_id": "new",
+     "scope_id": "s",
+     "ad_id": "a",
+     "max_spend_usd": 100.0,
+     "remaining_capacity": null,
+     "reported_on": "2026-05-10",
+     "effective_on": "2026-05-11"
+    }
+   ],
+   "expected_newest": "old"
+  },
+  {
+   "kind": "synthetic",
+   "name": "published tomorrow is invisible",
+   "as_of": "2026-05-10",
+   "rows": [
+    {
+     "limit_id": "old",
+     "scope_id": "s",
+     "ad_id": "a",
+     "max_spend_usd": 100.0,
+     "remaining_capacity": null,
+     "reported_on": "2026-05-01",
+     "effective_on": "2026-05-01"
+    },
+    {
+     "limit_id": "new",
+     "scope_id": "s",
+     "ad_id": "a",
+     "max_spend_usd": 100.0,
+     "remaining_capacity": null,
+     "reported_on": "2026-05-11",
+     "effective_on": "2026-05-11"
+    }
+   ],
+   "expected_newest": "old"
+  },
+  {
+   "kind": "synthetic",
+   "name": "replaced note: newest wins",
+   "as_of": "2026-05-10",
+   "rows": [
+    {
+     "limit_id": "a",
+     "scope_id": "s",
+     "ad_id": "a",
+     "max_spend_usd": 100.0,
+     "remaining_capacity": null,
+     "reported_on": "2026-05-01",
+     "effective_on": "2026-05-01"
+    },
+    {
+     "limit_id": "b",
+     "scope_id": "s",
+     "ad_id": "a",
+     "max_spend_usd": 100.0,
+     "remaining_capacity": null,
+     "reported_on": "2026-05-05",
+     "effective_on": "2026-05-05"
+    },
+    {
+     "limit_id": "c",
+     "scope_id": "s",
+     "ad_id": "a",
+     "max_spend_usd": 100.0,
+     "remaining_capacity": null,
+     "reported_on": "2026-05-08",
+     "effective_on": "2026-05-08"
+    }
+   ],
+   "expected_newest": "c"
+  },
+  {
+   "kind": "synthetic",
+   "name": "effective in the past but reported later",
+   "as_of": "2026-05-10",
+   "rows": [
+    {
+     "limit_id": "a",
+     "scope_id": "s",
+     "ad_id": "a",
+     "max_spend_usd": 100.0,
+     "remaining_capacity": null,
+     "reported_on": "2026-05-02",
+     "effective_on": "2026-05-01"
+    },
+    {
+     "limit_id": "b",
+     "scope_id": "s",
+     "ad_id": "a",
+     "max_spend_usd": 100.0,
+     "remaining_capacity": null,
+     "reported_on": "2026-05-09",
+     "effective_on": "2026-05-03"
+    }
+   ],
+   "expected_newest": "b"
+  },
+  {
+   "kind": "synthetic",
+   "name": "only one note",
+   "as_of": "2026-05-10",
+   "rows": [
+    {
+     "limit_id": "a",
+     "scope_id": "s",
+     "ad_id": "a",
+     "max_spend_usd": 100.0,
+     "remaining_capacity": null,
+     "reported_on": "2026-05-02",
+     "effective_on": "2026-05-02"
+    }
+   ],
+   "expected_newest": "a"
+  },
+  {
+   "kind": "synthetic",
+   "name": "all future",
+   "as_of": "2026-05-10",
+   "rows": [
+    {
+     "limit_id": "a",
+     "scope_id": "s",
+     "ad_id": "a",
+     "max_spend_usd": 100.0,
+     "remaining_capacity": null,
+     "reported_on": "2026-06-02",
+     "effective_on": "2026-06-02"
+    }
+   ],
+   "expected_newest": null
+  },
+  {
+   "kind": "synthetic",
+   "name": "cap lowered by the newer note",
+   "as_of": "2026-05-10",
+   "rows": [
+    {
+     "limit_id": "a",
+     "scope_id": "s",
+     "ad_id": "a",
+     "max_spend_usd": 130.0,
+     "remaining_capacity": null,
+     "reported_on": "2026-05-02",
+     "effective_on": "2026-05-02"
+    },
+    {
+     "limit_id": "b",
+     "scope_id": "s",
+     "ad_id": "a",
+     "max_spend_usd": 105.0,
+     "remaining_capacity": null,
+     "reported_on": "2026-05-09",
+     "effective_on": "2026-05-09"
+    }
+   ],
+   "expected_newest": "b"
+  },
+  {
+   "kind": "synthetic",
+   "name": "unsorted input order",
+   "as_of": "2026-05-10",
+   "rows": [
+    {
+     "limit_id": "c",
+     "scope_id": "s",
+     "ad_id": "a",
+     "max_spend_usd": 100.0,
+     "remaining_capacity": null,
+     "reported_on": "2026-05-08",
+     "effective_on": "2026-05-08"
+    },
+    {
+     "limit_id": "a",
+     "scope_id": "s",
+     "ad_id": "a",
+     "max_spend_usd": 100.0,
+     "remaining_capacity": null,
+     "reported_on": "2026-05-01",
+     "effective_on": "2026-05-01"
+    },
+    {
+     "limit_id": "b",
+     "scope_id": "s",
+     "ad_id": "a",
+     "max_spend_usd": 100.0,
+     "remaining_capacity": null,
+     "reported_on": "2026-05-05",
+     "effective_on": "2026-05-05"
+    }
+   ],
+   "expected_newest": "c"
+  },
+  {
+   "kind": "synthetic",
+   "name": "future between two past notes is skipped",
+   "as_of": "2026-05-10",
+   "rows": [
+    {
+     "limit_id": "a",
+     "scope_id": "s",
+     "ad_id": "a",
+     "max_spend_usd": 100.0,
+     "remaining_capacity": null,
+     "reported_on": "2026-05-01",
+     "effective_on": "2026-05-01"
+    },
+    {
+     "limit_id": "f",
+     "scope_id": "s",
+     "ad_id": "a",
+     "max_spend_usd": 100.0,
+     "remaining_capacity": null,
+     "reported_on": "2026-05-09",
+     "effective_on": "2026-05-20"
+    },
+    {
+     "limit_id": "b",
+     "scope_id": "s",
+     "ad_id": "a",
+     "max_spend_usd": 100.0,
+     "remaining_capacity": null,
+     "reported_on": "2026-05-05",
+     "effective_on": "2026-05-05"
+    }
+   ],
+   "expected_newest": "b"
+  },
+  {
+   "kind": "synthetic",
+   "name": "same report day, later effective date wins",
+   "as_of": "2026-05-10",
+   "rows": [
+    {
+     "limit_id": "a",
+     "scope_id": "s",
+     "ad_id": "a",
+     "max_spend_usd": 100.0,
+     "remaining_capacity": null,
+     "reported_on": "2026-05-05",
+     "effective_on": "2026-05-05"
+    },
+    {
+     "limit_id": "b",
+     "scope_id": "s",
+     "ad_id": "a",
+     "max_spend_usd": 100.0,
+     "remaining_capacity": null,
+     "reported_on": "2026-05-05",
+     "effective_on": "2026-05-07"
+    }
+   ],
+   "expected_newest": "b"
+  },
+  {
+   "kind": "synthetic",
+   "name": "as_of equal to the first note",
+   "as_of": "2026-05-01",
+   "rows": [
+    {
+     "limit_id": "a",
+     "scope_id": "s",
+     "ad_id": "a",
+     "max_spend_usd": 100.0,
+     "remaining_capacity": null,
+     "reported_on": "2026-05-01",
+     "effective_on": "2026-05-01"
+    },
+    {
+     "limit_id": "b",
+     "scope_id": "s",
+     "ad_id": "a",
+     "max_spend_usd": 100.0,
+     "remaining_capacity": null,
+     "reported_on": "2026-05-02",
+     "effective_on": "2026-05-02"
+    }
+   ],
+   "expected_newest": "a"
+  },
+  {
+   "kind": "synthetic",
+   "name": "note effective long before but just published",
+   "as_of": "2026-05-10",
+   "rows": [
+    {
+     "limit_id": "a",
+     "scope_id": "s",
+     "ad_id": "a",
+     "max_spend_usd": 100.0,
+     "remaining_capacity": null,
+     "reported_on": "2026-05-01",
+     "effective_on": "2026-05-01"
+    },
+    {
+     "limit_id": "b",
+     "scope_id": "s",
+     "ad_id": "a",
+     "max_spend_usd": 100.0,
+     "remaining_capacity": null,
+     "reported_on": "2026-05-10",
+     "effective_on": "2026-04-01"
+    }
+   ],
+   "expected_newest": "b"
+  },
+  {
+   "kind": "synthetic",
+   "name": "zero cap note newest",
+   "as_of": "2026-05-10",
+   "rows": [
+    {
+     "limit_id": "a",
+     "scope_id": "s",
+     "ad_id": "a",
+     "max_spend_usd": 100.0,
+     "remaining_capacity": null,
+     "reported_on": "2026-05-01",
+     "effective_on": "2026-05-01"
+    },
+    {
+     "limit_id": "b",
+     "scope_id": "s",
+     "ad_id": "a",
+     "max_spend_usd": 0.0,
+     "remaining_capacity": null,
+     "reported_on": "2026-05-09",
+     "effective_on": "2026-05-09"
+    }
+   ],
+   "expected_newest": "b"
+  },
+  {
+   "kind": "synthetic",
+   "name": "two future notes",
+   "as_of": "2026-05-10",
+   "rows": [
+    {
+     "limit_id": "a",
+     "scope_id": "s",
+     "ad_id": "a",
+     "max_spend_usd": 100.0,
+     "remaining_capacity": null,
+     "reported_on": "2026-05-01",
+     "effective_on": "2026-05-01"
+    },
+    {
+     "limit_id": "f1",
+     "scope_id": "s",
+     "ad_id": "a",
+     "max_spend_usd": 100.0,
+     "remaining_capacity": null,
+     "reported_on": "2026-05-12",
+     "effective_on": "2026-05-12"
+    },
+    {
+     "limit_id": "f2",
+     "scope_id": "s",
+     "ad_id": "a",
+     "max_spend_usd": 100.0,
+     "remaining_capacity": null,
+     "reported_on": "2026-05-13",
+     "effective_on": "2026-05-14"
+    }
+   ],
+   "expected_newest": "a"
+  },
+  {
+   "kind": "real",
+   "case_id": "case_457",
+   "expected_newest": {
+    "ad_167@scope_189": "ad-limit_706",
+    "ad_71@scope_189": "ad-limit_705"
+   }
+  },
+  {
+   "kind": "synthetic",
+   "name": "effective today, reported earlier",
+   "as_of": "2026-05-10",
+   "rows": [
+    {
+     "limit_id": "a",
+     "scope_id": "s",
+     "ad_id": "a",
+     "max_spend_usd": 100.0,
+     "remaining_capacity": null,
+     "reported_on": "2026-05-01",
+     "effective_on": "2026-05-01"
+    },
+    {
+     "limit_id": "b",
+     "scope_id": "s",
+     "ad_id": "a",
+     "max_spend_usd": 100.0,
+     "remaining_capacity": null,
+     "reported_on": "2026-05-02",
+     "effective_on": "2026-05-10"
+    }
+   ],
+   "expected_newest": "b"
+  },
+  {
+   "kind": "synthetic",
+   "name": "effective tomorrow, reported earlier",
+   "as_of": "2026-05-10",
+   "rows": [
+    {
+     "limit_id": "a",
+     "scope_id": "s",
+     "ad_id": "a",
+     "max_spend_usd": 100.0,
+     "remaining_capacity": null,
+     "reported_on": "2026-05-01",
+     "effective_on": "2026-05-01"
+    },
+    {
+     "limit_id": "b",
+     "scope_id": "s",
+     "ad_id": "a",
+     "max_spend_usd": 100.0,
+     "remaining_capacity": null,
+     "reported_on": "2026-05-02",
+     "effective_on": "2026-05-11"
+    }
+   ],
+   "expected_newest": "a"
+  },
+  {
+   "kind": "synthetic",
+   "name": "four notes, newest published today",
+   "as_of": "2026-05-10",
+   "rows": [
+    {
+     "limit_id": "a",
+     "scope_id": "s",
+     "ad_id": "a",
+     "max_spend_usd": 100.0,
+     "remaining_capacity": null,
+     "reported_on": "2026-05-01",
+     "effective_on": "2026-05-01"
+    },
+    {
+     "limit_id": "b",
+     "scope_id": "s",
+     "ad_id": "a",
+     "max_spend_usd": 100.0,
+     "remaining_capacity": null,
+     "reported_on": "2026-05-03",
+     "effective_on": "2026-05-03"
+    },
+    {
+     "limit_id": "c",
+     "scope_id": "s",
+     "ad_id": "a",
+     "max_spend_usd": 100.0,
+     "remaining_capacity": null,
+     "reported_on": "2026-05-06",
+     "effective_on": "2026-05-06"
+    },
+    {
+     "limit_id": "d",
+     "scope_id": "s",
+     "ad_id": "a",
+     "max_spend_usd": 100.0,
+     "remaining_capacity": null,
+     "reported_on": "2026-05-10",
+     "effective_on": "2026-05-10"
+    }
+   ],
+   "expected_newest": "d"
+  },
+  {
+   "kind": "synthetic",
+   "name": "capacity-zero note ties on date with a larger cap",
+   "as_of": "2026-05-10",
+   "rows": [
+    {
+     "limit_id": "a",
+     "scope_id": "s",
+     "ad_id": "a",
+     "max_spend_usd": 50.0,
+     "remaining_capacity": null,
+     "reported_on": "2026-05-05",
+     "effective_on": "2026-05-05"
+    },
+    {
+     "limit_id": "b",
+     "scope_id": "s",
+     "ad_id": "a",
+     "max_spend_usd": 100.0,
+     "remaining_capacity": null,
+     "reported_on": "2026-05-05",
+     "effective_on": "2026-05-05"
+    }
+   ],
+   "expected_newest": "a"
+  },
+  {
+   "kind": "synthetic",
+   "name": "single future note and one old",
+   "as_of": "2026-05-10",
+   "rows": [
+    {
+     "limit_id": "old",
+     "scope_id": "s",
+     "ad_id": "a",
+     "max_spend_usd": 100.0,
+     "remaining_capacity": null,
+     "reported_on": "2026-04-01",
+     "effective_on": "2026-04-01"
+    },
+    {
+     "limit_id": "fut",
+     "scope_id": "s",
+     "ad_id": "a",
+     "max_spend_usd": 100.0,
+     "remaining_capacity": null,
+     "reported_on": "2026-05-10",
+     "effective_on": "2026-05-12"
+    }
+   ],
+   "expected_newest": "old"
+  },
+  {
+   "kind": "synthetic",
+   "name": "note one day before as_of",
+   "as_of": "2026-05-10",
+   "rows": [
+    {
+     "limit_id": "a",
+     "scope_id": "s",
+     "ad_id": "a",
+     "max_spend_usd": 100.0,
+     "remaining_capacity": null,
+     "reported_on": "2026-05-09",
+     "effective_on": "2026-05-09"
+    }
+   ],
+   "expected_newest": "a"
+  },
+  {
+   "kind": "synthetic",
+   "name": "note exactly as_of with a lower cap",
+   "as_of": "2026-05-10",
+   "rows": [
+    {
+     "limit_id": "a",
+     "scope_id": "s",
+     "ad_id": "a",
+     "max_spend_usd": 130.0,
+     "remaining_capacity": null,
+     "reported_on": "2026-05-01",
+     "effective_on": "2026-05-01"
+    },
+    {
+     "limit_id": "b",
+     "scope_id": "s",
+     "ad_id": "a",
+     "max_spend_usd": 90.0,
+     "remaining_capacity": null,
+     "reported_on": "2026-05-10",
+     "effective_on": "2026-05-10"
+    }
+   ],
+   "expected_newest": "b"
+  }
+ ]
+}
