@@ -107,8 +107,16 @@ def disputes_logged(box: Toolbox, plan: Submission) -> list[Finding]:
 # ---- F2, what the picture must or must not show ---------------------------------------------
 
 
-def question_for(limit: FormLimit, note: str) -> str:
-    base = f"Note: {note}\nRule: {limit.quote}\nAnswer from the picture or video frames only.\n"
+def question_for(limit: FormLimit, note: str, ad: dict[str, Any] | None = None) -> str:
+    ad = ad or {}
+    base = (
+        f"Note: {note}\nRule: {limit.quote}\n"
+        f"Caption: {ad.get('ad_copy') or ''}\nCall to action: {ad.get('cta') or ''}\n"
+        "The approved creative is the picture or video with its caption and call to action. "
+        "When the rule is about wording, a message or an explainer, the caption counts as well "
+        "as text in the picture. When the rule is about what is pictured, only the picture or "
+        "video frames count.\n"
+    )
     if limit.kind == "must_not_show":
         return base + f"Does the artwork show: {limit.subject}? (yes means the rule is broken)"
     return base + f"Does the artwork show: {limit.subject}? (no means the rule is broken)"
@@ -124,7 +132,9 @@ def show_rules(box: Toolbox, plan: Submission, form: ConstraintForm) -> list[Fin
         for limit in form.limits:
             if limit.kind not in ("must_show", "must_not_show") or not limit.covers(ad, scope):
                 continue
-            ask = Ask(question_for(limit, notes.get((ad, scope), "")), limit.cleared_top_fraction)
+            ask = Ask(
+                question_for(limit, notes.get((ad, scope), ""), ads[ad]), limit.cleared_top_fraction
+            )
             verdict = box.media(ads[ad], ask)
             row = f"{ad}@{scope}"
             broke = (verdict.status == "yes") == (

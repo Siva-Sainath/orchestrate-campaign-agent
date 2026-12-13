@@ -35,6 +35,10 @@
   "answer": "yes",
   "seen": "At 5.6\u20136.9s, a visible pickup-time selector shows pickup options including \u201cASAP\u201d and scheduled time slots."
  },
+ "0f6e7127f8871cc5802df48477ebfcc539599a11d7608e8e537cb79295ddef63": {
+  "answer": "yes",
+  "seen": "The front and back of the device are visibly light silver."
+ },
  "0faf8a2d70b1e542c5bc4e3810a080ca8765ce35f0c1024abeb8de784993484e": {
   "answer": "no",
   "seen": "Single served tan milk tea cup with cocoa cap; the inset shows tea, not matcha."
@@ -91,6 +95,10 @@
   "answer": "unclear",
   "seen": "The cleared top portion shows only the start of the CTA; the full caption and CTA are not visible."
  },
+ "288fdfb848eb191901917f6894cbdb0e75a8aae7fe5cbba8b0312b2e5698b73f": {
+  "answer": "yes",
+  "seen": "Child plays with the Country Home dollhouse and animal figures (5.6s)."
+ },
  "2b78f05300fe7eb5c5ed71f77175ef5e4954fde3d64b305a8a0b9e43f22e37ee": {
   "answer": "yes",
   "seen": "At 3.1s, the text says \u201cOrder ahead in the app.\u201d"
@@ -106,6 +114,10 @@
  "2ddf3fe6171e0599f0e9568d2fac63f2541e0a05cc92860d9e625382d0442c42": {
   "answer": "yes",
   "seen": "Text says \u201cTrace changes by provider and model.\u201d"
+ },
+ "30b27dc56ba6546c459519630fa558af8efc43c9c6d9547db233653d755c2616": {
+  "answer": "yes",
+  "seen": "At 1.9s and 28.2s, the red-roof Country Home playset is prominently shown."
  },
  "31cf82f15ed2670a48c32278bd767c4e4874e5ee09578bc72883e34faf97bb8e": {
   "answer": "yes",
@@ -131,6 +143,10 @@
   "answer": "yes",
   "seen": "The artwork shows a guide cover titled \u201cAPI Platform Engineering,\u201d with no \u201cfor Financial Services\u201d label."
  },
+ "4515a2f08f6dd468e97e9d114c3f9ad7260b31baf7a282301f44a41c70f4c9db": {
+  "answer": "no",
+  "seen": "At 9.8s and 11.3s, the visible fine print is two lines, not a four-line qualifier."
+ },
  "45a7dfcd14e65f0aca5fa8440dbead223ca6349093497dcfa145d5afb37686ce": {
   "answer": "no",
   "seen": "At 1.0s, only a prompt about sorting shifts in a group chat is shown; no original group-chat problem is visible before the build workflow."
@@ -151,6 +167,10 @@
   "answer": "yes",
   "seen": "Storefront photo is visible above the blue caption band."
  },
+ "57363399ae938a45c8798de28c5028920b038377b55f4adf3f4a4586accd0555": {
+  "answer": "yes",
+  "seen": "A red Amul storefront with an awning, display windows, and staff is shown."
+ },
  "57ee09bc6efaf566d33cf673ac2cf5968b5e52d25b3f77488e69203ccca53cbb": {
   "answer": "yes",
   "seen": "At 8.3s, the text reads \u201cstarting at $25/mo per line.\u201d"
@@ -158,6 +178,10 @@
  "58d78aa7553a7db6406f20aca894b5e62b6a3b390b29afcb55e1b4843edc4509": {
   "answer": "no",
   "seen": "One dark-red phone case is visible; no multiple colorways."
+ },
+ "59bec9d627ae187e1aa86f218107ec7d2c8ac09a18af18b1be347a1cfa9c729e": {
+  "answer": "yes",
+  "seen": "At 0.4s, the wrapper legibly reads \u201cSalted Caramel Creme.\u201d"
  },
  "5a07cd8cbddf3de71a77a05515bc5e5be93c02afb7e9e15576ce50d812e99e7b": {
   "answer": "yes",
@@ -199,6 +223,10 @@
   "answer": "yes",
   "seen": "At 1.0s, a train rider visibly holds a Hershey\u2019s bar."
  },
+ "6ad3f275e40f82e189763478cb23db80d46f72d29b44020aa2ff6abe58154154": {
+  "answer": "yes",
+  "seen": "The artwork shows a storefront with a glass-fronted parlour and seating."
+ },
  "6bf57b0ecea0e17e42e2ac5fc2db91e250f56e0c783db808b0b7e2fee1cb7cbe": {
   "answer": "yes",
   "seen": "A storefront photo is visible in the upper part of the artwork."
@@ -230,6 +258,14 @@
  "79561771bb2c3c20fc902a85e87047f3eaa6b91a99616042a6c5631c7b2e4a0a": {
   "answer": "yes",
   "seen": "At 8.5s, a man is at a kitchen counter with food; the footage also shows the woman and man, rather than a solo sequence."
+ },
+ "7f8606260b9a9a5162149ba4924a34d40cf2cd6d8809516044769bd926ac3850": {
+  "answer": "yes",
+  "seen": "The displayed guide cover reads \u201cPlatform Engineering for Financial Services.\u201d"
+ },
+ "803163c97a0af291cb48799d338c1ba3c6acb5a376fe528e6156950a6bc95e01": {
+  "answer": "yes",
+  "seen": "At 8.3s, text reads \u201cstarting at $25/mo per line\u201d."
  },
  "82f957ee2fc333a9070ce8942c9531d8da2a593d462a4055ed8b5d240f3582bf": {
   "answer": "yes",
@@ -287,6 +323,10 @@
   "answer": "yes",
   "seen": "A real hand holds a dark-red phone case with its camera cutout visible."
  },
+ "9eb8f3c8190383ea98d0aa9197af75325455382775d9ca23dd2f164e3fe2815d": {
+  "answer": "no",
+  "seen": "At 14.5s the checkout screen is shown, but it does not display a visible payment-method list."
+ },
  "a1624d4f597470d00a718d7df1e6cf380b2333165622d703f8045e912b765289": {
   "answer": "no",
   "seen": "A populated weekly shift schedule is visible at 6.6s and later; the prompt-only window is not the only content."
@@ -319,6 +359,18 @@
   "answer": "yes",
   "seen": "At 11.2s, the generated draft is visible with its Highlights section."
  },
+ "b67b103e0024a2a4808d3b61a22fca4a0f0b07e04909d072be7d05db9ad26aea": {
+  "answer": "yes",
+  "seen": "A shared meal table with people seated and food is visible at 6.6s\u201310.3s."
+ },
+ "b6f5baf0e96c25581d6e0a7a57e0574cf7b7536e1002e9a4dc684c8d4e286053": {
+  "answer": "yes",
+  "seen": "The displayed image includes its top portion, including the Amul logo and clouds."
+ },
+ "bd366d33b3699d0c4d0ba72876ea443b0edb03419a774ef949926cf348001b67": {
+  "answer": "yes",
+  "seen": "At 8.3\u201311.3s, \u201c$25/mo\u201d and \u201cfor 4 lines\u201d appear; four-line qualifier text is visible at 9.8\u201311.3s."
+ },
  "c58fb6a558fa08946d7d94f661b9c391ee877ff5438068dffceaa55f3b4527e0": {
   "answer": "yes",
   "seen": "A single served CHAGEE cup is shown with a dark cocoa-topped cap."
@@ -343,6 +395,14 @@
   "answer": "yes",
   "seen": "A storefront photo is visible in the upper portion of the artwork."
  },
+ "c9ffddb42641659f134f0807065795f55a2a5752fa013ea3ecad4d16c5af27e5": {
+  "answer": "unclear",
+  "seen": "The storefront photo is cropped at the bottom, but its original height isn\u2019t visible for verifying 76%."
+ },
+ "ca078b9460b7092c462d97d459f8afc0bfa8f65e33122d1cef60ee92963cd97c": {
+  "answer": "no",
+  "seen": "The artwork shows the Renault Kangoo E-Tech Electric and logo, but no participating-dealer invitation."
+ },
  "cbba46c6486808c04ae324f79eb68e91cbdc7318e7b78b64f2af99c7de056c1f": {
   "answer": "yes",
   "seen": "Address printed at the bottom: Plot No. 29, Gutta No. 170, Mahaveer Nagar CIDCO, Sambhajinagar, Maharashtra 431136."
@@ -358,6 +418,10 @@
  "d011ce0184b0cb8c1c4e5946abddd8297c6559d7e19292925f39284cb132280e": {
   "answer": "no",
   "seen": "The front-and-back phone render is dark black, not silver."
+ },
+ "d062ce195c6e5b9098aa3ae4fad31bac6736a1e5cf869379b08813a5ff7ceffb": {
+  "answer": "yes",
+  "seen": "At 11.2s, the generated draft is visible with a \u201cHighlights\u201d section."
  },
  "d16048664f1a669f154f69dba350ce5b065a1921af5d20a9d65c0f5b3d67d317": {
   "answer": "no",

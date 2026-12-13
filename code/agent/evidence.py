@@ -143,6 +143,72 @@ def case_file(request: dict[str, str], evidence: Evidence, root: Path = DATASET)
     }
 
 
+def peer_file(request: dict[str, str], evidence: Evidence, brand: str) -> dict[str, Any]:
+    """Peer ads (other advertisers') whose brand contains `brand`, with their deliveries and reports
+    published by as_of, and code-computed facts on how they differ from the client's own results.
+    Peers are for ideas and benchmarks. They are never fundable. An empty brand lists the peers."""
+    as_of = request["as_of"]
+    peers = [a for a in evidence.ads.values() if a["ad_source"] == "peer"]
+    wanted = brand.strip().lower().replace("\u2019", "'")
+    chosen = [
+        a for a in peers if wanted and wanted in str(a["brand"]).lower().replace("\u2019", "'")
+    ]
+    if not chosen:
+        return {"peers": [{"ad_id": a["ad_id"], "brand": a["brand"]} for a in peers]}
+    scopes = {s["scope_id"]: s for rows in evidence.scopes.values() for s in rows}
+    own = evidence.scopes.get(request["case_id"], [])
+    found = []
+    for ad in chosen:
+        runs = [
+            r
+            for rows in evidence.deliveries.values()
+            for r in rows
+            if r["ad_id"] == ad["ad_id"] and r["delivery_date"] <= as_of
+        ]
+        delivered = {r["delivery_id"] for r in runs}
+        outcomes = _published(evidence.outcomes, delivered, as_of)
+        secondary = _published(evidence.secondary, delivered, as_of)
+        events = sorted({o["event"] for o in outcomes})
+        found.append(
+            {
+                "ad": {k: ad[k] for k in ("ad_id", "ad_copy", "cta", "brand", "ad_source")},
+                "deliveries": [
+                    {
+                        **r,
+                        "scope": {
+                            k: (scopes.get(r["scope_id"]) or {}).get(k)
+                            for k in ("scope_id", "country", "region", "audience", "platform")
+                        },
+                    }
+                    for r in runs
+                ],
+                "outcome_reports": outcomes,
+                "secondary_reports": secondary,
+                "facts_by_code": {
+                    "peer_events": events,
+                    "client_success_event": request["success_event"],
+                    "peer_reports_the_client_success_event": request["success_event"] in events,
+                    "peer_dates": sorted({r["delivery_date"] for r in runs}),
+                    "peer_platforms": sorted(
+                        {str((scopes.get(r["scope_id"]) or {}).get("platform")) for r in runs}
+                    ),
+                    "client_platforms": sorted({str(s["platform"]) for s in own}),
+                    "secondary_windows_days": sorted(
+                        {r["window_days"] for r in secondary if r.get("window_days") is not None}
+                    ),
+                    "measurement_definitions": sorted(
+                        {
+                            str(o["measurement_definition"])
+                            for o in outcomes
+                            if o["measurement_definition"]
+                        }
+                    ),
+                },
+            }
+        )
+    return {"peers": found}
+
+
 def _published(rows: dict[str, list[Row]], delivered: set[str], as_of: str) -> list[Row]:
     return [
         gated(r, as_of)
@@ -240,5 +306,12 @@ def record_ids(records: dict[str, Any]) -> set[str]:
         "ad_limits": "limit_id",
         "video_segments": "segment_report_id",
     }
-    found = {str(row[key]) for section, key in keys.items() for row in records[section]}
+    keys |= {
+        "peer_ads": "ad_id",
+        "peer_deliveries": "delivery_id",
+        "peer_outcomes": "report_id",
+        "peer_secondary": "report_id",
+        "peer_scopes": "scope_id",
+    }
+    found = {str(row[key]) for section, key in keys.items() for row in records.get(section, [])}
     return found | {records["request"]["case_id"], records["request"]["campaign_id"]}

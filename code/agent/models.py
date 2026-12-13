@@ -42,6 +42,10 @@ class AdArgument(Strict):
     ad_id: str
 
 
+class PeerArgument(Strict):
+    brand: str
+
+
 class ComparisonArgument(Strict):
     comparison_id: str
 

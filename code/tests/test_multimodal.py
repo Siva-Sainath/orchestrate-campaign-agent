@@ -213,3 +213,48 @@ def test_the_stage_script_refuses_secrets() -> None:
     assert "PRIVATE KEY" in text
     assert "gmail" in text
     assert shutil.which("zip")
+
+
+# ---- regressions found by the run-3 gate (case_303, case_257) ---------------------------------
+
+
+def test_a_rule_against_a_kind_of_creative_never_takes_money_from_the_ad_it_sits_on() -> None:
+    """case_303: 'a stand-alone tile cannot use this booking' sat on the gallery ad's note.
+    Read as must_not_show it must not rule the gallery out; only an exclude does that."""
+    from test_fixes import limit  # noqa: PLC0415
+
+    task = Task(load_cases(FULL)["case_303"], read_csv(FULL)["case_303"], _evidence())
+    bar = limit(
+        "must_not_show",
+        "limit_note",
+        ad_ids=["ad_33"],
+        scope_ids=["scope_1225"],
+        subject="a stand-alone tile",
+    )
+    box = Toolbox(task, ConstraintForm(limits=[bar]))
+    out = json.loads(box.run("plan_allocation", {"exclude": [], "disputed": []}))
+    assert any(line["ad_id"] == "ad_33" for line in out["lines"])
+    banned = limit("exclude", "limit_note", ad_ids=["ad_33"], scope_ids=["scope_1225"])
+    box = Toolbox(task, ConstraintForm(limits=[banned]))
+    out = json.loads(box.run("plan_allocation", {"exclude": [], "disputed": []}))
+    assert not any(line["ad_id"] == "ad_33" for line in out["lines"])
+
+
+def test_the_reader_is_told_a_creative_kind_rule_is_not_an_exclusion() -> None:
+    import form  # noqa: PLC0415
+
+    assert "never exclude: exclude is only" in form.SYSTEM
+    assert "stand-alone tile" in form.SYSTEM
+
+
+def test_the_picture_question_carries_the_caption_and_call_to_action() -> None:
+    """case_257: the explainer was in the caption; the check had looked at the picture only."""
+    import rulecheck  # noqa: PLC0415
+    from test_fixes import limit  # noqa: PLC0415
+
+    rule = limit("must_show", "question", subject="Battle Royale first-session explainer")
+    ad = {"ad_copy": "Want to see how Battle Royale works?", "cta": "Install Now"}
+    question = rulecheck.question_for(rule, "note", ad)
+    assert "Want to see how Battle Royale works?" in question
+    assert "Install Now" in question
+    assert "caption counts" in question
