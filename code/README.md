@@ -1,58 +1,97 @@
 # Campaign budget agent
 
-An agent for HackerRank Orchestrate, "Are the Campaigns Working?". For each request it decides which ads to fund,
-where, and with how much, leaving unsupported money unallocated and saying why.
-
-Status: in development. The design is not locked; Freehand is the current recommendation.
+An agent and an evaluator for HackerRank Orchestrate "Are the Campaigns Working?". For each of the 500 requests it
+decides which ads to fund, where and with how much, leaves unsupported money unallocated, and says why. One loop does
+both jobs: the agent drafts, code and an advisor model review the draft, the agent revises (two rounds at most), and
+the best draft is written.
 
 ## Setup
 
-Needs Python 3.13, [uv](https://docs.astral.sh/uv/) and Docker. Run from a checkout of the repository, in `code/`.
+Python 3.13 and [uv](https://docs.astral.sh/uv/). Keep `code/` next to `dataset/` (the repository layout), or point
+`DATASET_DIR` at the kickoff folder.
 
+    cd code
     uv sync --frozen
-    cp .env.example .env          # add OPENAI_API_KEY; Langfuse keys are optional
-    docker build -t freehand-eval experiments/freehand
+    cp .env.example .env     # set OPENAI_API_KEY; Langfuse keys are optional and only add spans
 
-The image build downloads Microsoft FreeHand from GitHub at a pinned commit.
+## One command
 
-## Produce output.csv
+From the repository root (the environment from `uv sync` must be active, or use `uv run --project code`):
 
-    uv run python main.py --design freehand --requests ../dataset/marketing_requests.csv \
-        --out ../output.csv --bucket final --workers 4
+    python3 code/main.py
 
-Finished rows are saved as they arrive. If any case fails, no CSV is written: run the same command with `--resume`
-to do only the missing ones. `--fresh` discards saved rows. `--bucket final` sets the spend cap for a full run.
+With no flags this reads `dataset/marketing_requests.csv` (all 500), uses the model named by `AGENT_MODEL`
+(default in `agent/settings.py`; the submitted run used `AGENT_MODEL=gpt-6.1-terra`), runs at most 2 rounds per case,
+resumes finished cases from the checkpoint beside the output, writes `output.csv` at the repository root and spends
+against bucket `run2` (a $40 hard cap, `budget.py`). `--fresh` discards the checkpoint, `--case case_52` runs one case,
+`--out`, `--requests`, `--bucket`, `--workers` override the defaults. If any case fails, no CSV is written; run again
+to do only the missing ones.
 
-## How a case is answered
+Then the two reports and the staged trace (counted from the trace, never typed):
 
-1. One date gate reads the case's records. Nothing published after `as_of` is visible, a limit applies only once it
-   is in effect, a newer report replaces an older one, and an unsettled count is pending, never zero.
-2. A model reads limits stated in words, twice, each with an exact quote.
-3. The agent plans. In the Freehand design it queries the case's SQLite file and computes with code it writes.
-4. Code checks the plan: budget, eligibility, caps, capacity, whole dollars, and that every funded ad is proven to
-   pass the second metric. A plan that breaks a rule goes back once; if it still does, the row says "Not decided".
+    python3 code/evaluation/report.py --trace output.trace.jsonl --csv output.csv
 
-Completed A/B tests are reported with their real test and arm IDs. A new test is proposed when the question asks
-for one or more evidence would change the decision.
+This writes `code/evaluation/evaluation.md` (one verdict per case_id), `code/evaluation/usage_report.md` (per-model
+calls, tokens, cost, per-request averages) and copies the trace, personal data masked, to `code/traces/`.
 
-## How decisions are reviewed
+## How the agent works
 
-    uv run python evaluation/evaluate.py ../output.csv --requests ../dataset/marketing_requests.csv --name final
+1. **Date gate.** One gate (`agent/evidence.py`, `core/rules.py`) cuts every record at `as_of`: a report counts only if
+   published on or before that day, a limit only once in effect, a newer report replaces an older one, an unsettled
+   count is `null` (pending), never zero. Same-day counts.
+2. **Limit reader** (`agent/form.py`, gpt-6-luna, two wordings). It reads the question, the brief and only the newest
+   limit note per ad and placement, and returns typed limits each with a quote copied from the text (a limit whose
+   quote is not in the text is dropped): caps, block prices, exclusions, "the picture must / must not show X", the
+   price terms of a proposed test, and what the request asks for.
+3. **Agent** (`AGENT_MODEL`, six typed tools in `agent/tools.py`): `get_evidence`, `resolve_reports`,
+   `read_creative`, `check_ab_validity`, `plan_allocation`, `submit_plan`. The model never types a dollar: money comes
+   from `plan_allocation`, an integer program (`agent/solver.py`), and metric values come from code.
+4. **Comparisons.** `check_ab_validity` returns each arm's delivery, placement, audience, day, spend, outcomes and
+   second metric, plus a code verdict valid/invalid with reasons (pending or unpublished arm, different placement,
+   audience or day, copy language that is not the audience's language, too few confirmed outcomes). An analyzed
+   comparison is written with the recorded comparison id and arm ids copied from the records; a plan may credit an
+   element only through a valid comparison. Proposed tests get cost (both arms plus fees), budget left, `fits_budget`
+   and `fits_deadline` computed by code from the prices the reader found; unknown means null.
+5. **Creative.** `read_creative` returns the copy, a vision model's timestamped notes (read once, offline, cached in
+   `memory/`), typed fields, and per video segment retention and CTA click rate computed by code with segment ids and
+   window bounds. A creative recommendation must cite a line of copy, image detail, segment id or a timestamp inside
+   the video. A rule such as "artwork showing another store address is excluded" is checked on the picture itself:
+   one targeted yes/no/unclear question to the vision model per (media file, question), cached on disk
+   (`agent/mediacheck.py`). Only a clear break blocks; unclear is a finding.
+6. **Evaluator in the loop** (`agent/checks.py`, `agent/rulecheck.py`, `agent/recommender.py`). Code findings are typed
+   (severity hard / performance / advice, row, rule, evidence id, metric and value, what would fix it). Hard findings
+   block: budget, eligibility, caps, capacity, whole dollars, funded ad not proven to meet the second limit, stated
+   limits, a note exclusion or show-rule broken, a creative credited to an invalid comparison. Performance findings
+   say a better plan exists: a funded option clearly worse on the primary result than an eligible unfunded one (Wilson
+   interval, non-overlapping), a second metric near its limit, thin samples, idle money, a test that does not fit,
+   an uncited claim, an unanswered ask. The advisor (gpt-6-luna) sees the draft, findings and evidence and recommends
+   changes with a 0-10 grounding score; it never moves money. The agent must answer every finding still open:
+   CHANGED, or KEPT with a record id; a KEEP without one fails the round. The best draft wins: no hard finding, then
+   fewest performance findings, then advisor score. A case that cannot pass gets one agent-written conservative plan.
+   Code never writes a plan row.
+7. **Writer.** Every row is re-validated as typed models and against every stated limit before it is kept, and
+   `core/rules.py` checks every row again before the CSV is written.
 
-This checks the output format, compares with the worked samples where the request matches, recomputes metric rows,
-checks that numbers in the text are traceable, and scores the planning path. `--judge` adds a model judge; it gave
-the worked answers only 0.60, so treat its scores as a rough signal.
+Each fix has a flag in `agent/flags.py` (`FLAG_<NAME>=0` turns it off).
 
-`evaluation/rsi.py` is an experimental improvement loop: it hands back failed checks and keeps a revision only when
-it is strictly better. It is not part of the product run.
+## Reproducibility, cost and known limits
 
-## Cost and nondeterminism
+- Model calls are not deterministic: two runs can differ in wording and, rarely, in the funded split. Money is not
+  model-typed, so a given plan's dollars follow from the records and the chosen exclusions. Prompts, models and flags
+  are in the trace.
+- Cost of the submitted run is in `evaluation/usage_report.md`. The one-off image and video reading (`agent/media.py`,
+  `agent/creative_fields.py`) is cached in `memory/`; delete the cache to rebuild it (about $0.14 with gpt-6-luna).
+- The advisor is the same company as the agent (OpenAI); no Anthropic key was available, so there is no
+  cross-vendor second opinion.
+- Vision notes are a lossy 150-word summary (78 of 213 hit the cap); show-rules therefore use a direct picture
+  question, but other creative fields are still the summary.
+- `core/data.py` finds the dataset two folders above itself; set `DATASET_DIR` if `code/` is unpacked elsewhere.
+- The worked sample plans list a metric row for every result; `FLAG_METRIC_ROWS` (off by default) trims rows to the
+  pairs that affect the decision.
 
-Freehand on gpt-6.2-sol measured about $0.07 and 43 s a case (24 cases). Models are settings (`<ROLE>_MODEL`).
-Model output varies between runs, so two runs will not give identical rows.
+## Tests
 
-## Development
+    ./check            # from the repository root: ruff, mypy, pytest, secret scan, sample plans
 
-    ../check        # lint, types, tests, rule verification
-
-Design history and measured results: [DECISIONS.md](DECISIONS.md).
+`tests/` covers the data gate, the solver (Hypothesis properties), every code check with planted faults, the loop with a
+scripted model, and the report generator. No test calls a paid model.
